@@ -1,0 +1,30 @@
+{
+  "parent": "wintertale:wintertale/root",
+  "display": {
+    "icon": {
+      "item": "wintertale:olivier_salad"
+    },
+    "title": {
+      "translate": "advancements.wintertale.festive_feast.title"
+    },
+    "description": {
+      "translate": "advancements.wintertale.festive_feast.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "eat_olivier": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "wintertale:olivier_salad"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "WMW",
+    "WWW"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "W": {
+      "item": "minecraft:blue_wool"
+    },
+    "M": {
+      "item": "minecraft:sugar"
+    }
+  },
+  "result": {
+    "item": "wintertale:gift_box_blue",
+    "count": 1
+  }
+}

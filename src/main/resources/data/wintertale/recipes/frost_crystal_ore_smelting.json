@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "wintertale:frost_crystal_ore"
+  },
+  "result": "wintertale:frost_crystal",
+  "experience": 0.7,
+  "cookingtime": 200
+}

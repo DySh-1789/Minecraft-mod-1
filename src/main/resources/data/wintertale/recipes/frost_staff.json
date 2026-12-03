@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " CH",
+    " SC",
+    "S  "
+  ],
+  "key": {
+    "C": {
+      "item": "wintertale:frost_crystal"
+    },
+    "H": {
+      "item": "wintertale:winter_heart"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "wintertale:frost_staff",
+    "count": 1
+  }
+}

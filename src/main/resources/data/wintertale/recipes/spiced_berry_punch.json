@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "wintertale:festive_mug"
+    },
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "wintertale:tangerine"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "item": "wintertale:spiced_berry_punch",
+    "count": 1
+  }
+}

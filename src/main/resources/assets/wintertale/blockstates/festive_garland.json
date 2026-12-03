@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wintertale:block/festive_garland",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "wintertale:block/festive_garland",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wintertale:block/festive_garland",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wintertale:block/festive_garland",
+      "y": 270
+    }
+  }
+}

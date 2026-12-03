@@ -1,0 +1,63 @@
+{
+  "itemGroup.wintertale": "Зимняя Сказка",
+
+  "block.wintertale.frost_crystal_ore": "Руда морозного кристалла",
+  "block.wintertale.deepslate_frost_crystal_ore": "Глубинная руда морозного кристалла",
+  "block.wintertale.frost_crystal_block": "Блок морозного кристалла",
+  "block.wintertale.festive_spruce_leaves": "Праздничная еловая хвоя",
+  "block.wintertale.festive_spruce_sapling": "Саженец праздничной ёлки",
+  "block.wintertale.festive_garland": "Новогодняя гирлянда",
+  "block.wintertale.festive_star": "Новогодняя звезда",
+  "block.wintertale.gift_box_red": "Красный подарок",
+  "block.wintertale.gift_box_blue": "Синий подарок",
+  "block.wintertale.gift_box_gold": "Золотой подарок",
+
+  "item.wintertale.frost_crystal": "Морозный кристалл",
+  "item.wintertale.winter_heart": "Сердце зимы",
+  "item.wintertale.frost_bolt": "Ледяной заряд",
+
+  "item.wintertale.tangerine": "Мандарин",
+  "item.wintertale.gingerbread_cookie": "Имбирный пряник",
+  "item.wintertale.olivier_salad": "Салат «Оливье»",
+  "item.wintertale.festive_mug": "Новогодняя кружка",
+  "item.wintertale.hot_cocoa": "Горячее какао",
+  "item.wintertale.spiced_berry_punch": "Пряный ягодный пунш",
+
+  "item.wintertale.winter_hat": "Новогодний колпак",
+  "item.wintertale.winter_coat": "Тёплая шуба",
+  "item.wintertale.winter_leggings": "Утеплённые штаны",
+  "item.wintertale.winter_boots": "Валенки",
+
+  "item.wintertale.frost_sword": "Ледяной меч",
+  "item.wintertale.frost_pickaxe": "Ледяная кирка",
+  "item.wintertale.frost_axe": "Ледяной топор",
+  "item.wintertale.frost_shovel": "Снежная лопата",
+  "item.wintertale.frost_staff": "Посох Мороза",
+
+  "item.wintertale.frost_spirit_spawn_egg": "Яйцо призыва Ледяного стража",
+
+  "effect.wintertale.warmth": "Согревание",
+
+  "entity.wintertale.frost_bolt": "Ледяной заряд",
+  "entity.wintertale.frost_spirit": "Ледяной страж",
+
+  "biome.wintertale.festive_winter_forest": "Праздничный зимний лес",
+
+  "tooltip.wintertale.winter_boots": "Позволяют ходить по рыхлому снегу не проваливаясь",
+  "tooltip.wintertale.warm_armor_set": "Полный комплект: иммунитет к холоду и эффект «Согревание»",
+  "tooltip.wintertale.frost_sword": "Замедляет и подмораживает врагов при ударе",
+  "tooltip.wintertale.frost_pickaxe": "Ускоренно добывает лёд и снег",
+  "tooltip.wintertale.frost_staff.bolt": "ПКМ: выстрел ледяным зарядом",
+  "tooltip.wintertale.frost_staff.nova": "Shift + ПКМ: морозная волна вокруг игрока",
+
+  "advancements.wintertale.root.title": "Зимняя Сказка",
+  "advancements.wintertale.root.description": "Добудьте морозный кристалл и начните новогоднее приключение",
+  "advancements.wintertale.festive_feast.title": "Новогоднее застолье",
+  "advancements.wintertale.festive_feast.description": "Приготовьте и попробуйте салат «Оливье»",
+  "advancements.wintertale.warm_and_cozy.title": "В тепле и уюте",
+  "advancements.wintertale.warm_and_cozy.description": "Согрейтесь кружкой горячего какао",
+  "advancements.wintertale.winter_wardrobe.title": "Готов к морозам",
+  "advancements.wintertale.winter_wardrobe.description": "Соберите полный комплект тёплой зимней одежды",
+  "advancements.wintertale.frost_master.title": "Повелитель вьюги",
+  "advancements.wintertale.frost_master.description": "Создайте Посох Мороза из Сердца зимы"
+}

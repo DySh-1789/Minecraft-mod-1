@@ -1,0 +1,30 @@
+{
+  "parent": "wintertale:wintertale/root",
+  "display": {
+    "icon": {
+      "item": "wintertale:hot_cocoa"
+    },
+    "title": {
+      "translate": "advancements.wintertale.warm_and_cozy.title"
+    },
+    "description": {
+      "translate": "advancements.wintertale.warm_and_cozy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "drink_cocoa": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "wintertale:hot_cocoa"
+          ]
+        }
+      }
+    }
+  }
+}

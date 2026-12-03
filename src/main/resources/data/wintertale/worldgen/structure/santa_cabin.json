@@ -1,0 +1,7 @@
+{
+  "type": "wintertale:santa_cabin",
+  "biomes": "#wintertale:cold_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

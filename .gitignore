@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+
+# Minecraft runtime
+run/
+run-data/
+run-server/
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

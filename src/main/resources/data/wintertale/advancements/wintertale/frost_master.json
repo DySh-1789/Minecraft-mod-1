@@ -1,0 +1,32 @@
+{
+  "parent": "wintertale:wintertale/root",
+  "display": {
+    "icon": {
+      "item": "wintertale:frost_staff"
+    },
+    "title": {
+      "translate": "advancements.wintertale.frost_master.title"
+    },
+    "description": {
+      "translate": "advancements.wintertale.frost_master.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "wintertale:frost_staff"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

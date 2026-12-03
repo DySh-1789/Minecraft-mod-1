@@ -1,0 +1,47 @@
+{
+  "parent": "wintertale:wintertale/root",
+  "display": {
+    "icon": {
+      "item": "wintertale:winter_coat"
+    },
+    "title": {
+      "translate": "advancements.wintertale.winter_wardrobe.title"
+    },
+    "description": {
+      "translate": "advancements.wintertale.winter_wardrobe.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "full_set": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "wintertale:winter_hat"
+            ]
+          },
+          {
+            "items": [
+              "wintertale:winter_coat"
+            ]
+          },
+          {
+            "items": [
+              "wintertale:winter_leggings"
+            ]
+          },
+          {
+            "items": [
+              "wintertale:winter_boots"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

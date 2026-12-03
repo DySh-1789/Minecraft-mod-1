@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "wintertale:deepslate_frost_crystal_ore"
+  },
+  "result": "wintertale:frost_crystal",
+  "experience": 0.7,
+  "cookingtime": 100
+}

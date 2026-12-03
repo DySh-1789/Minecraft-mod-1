@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "wintertale:frost_crystal"
+    }
+  },
+  "result": {
+    "item": "wintertale:frost_crystal_block",
+    "count": 1
+  }
+}

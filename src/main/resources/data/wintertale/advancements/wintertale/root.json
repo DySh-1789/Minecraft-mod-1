@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "wintertale:frost_crystal"
+    },
+    "title": {
+      "translate": "advancements.wintertale.root.title"
+    },
+    "description": {
+      "translate": "advancements.wintertale.root.description"
+    },
+    "background": "wintertale:textures/block/frost_crystal_block.png",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "wintertale:frost_crystal"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

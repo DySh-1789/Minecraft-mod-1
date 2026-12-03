@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#wintertale:cold_biomes",
+  "features": "wintertale:frost_crystal_ore",
+  "step": "underground_ores"
+}
