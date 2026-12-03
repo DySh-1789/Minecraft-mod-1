@@ -38,9 +38,15 @@
 
 ## Скачать готовый `.jar`
 
-Готовые скомпилированные файлы мода хранятся в отдельной ветке **`builds`** (отдельно от исходного кода в `main`):
-- Ветка со сборками: https://github.com/DySh-1789/Minecraft-mod-1/tree/builds
-- Прямая ссылка на актуальный файл (**v1.0.3**): https://github.com/DySh-1789/Minecraft-mod-1/raw/builds/wintertale-1.0.3.jar
+Готовые скомпилированные файлы мода хранятся в отдельных ветках (отдельно от исходного кода):
+- **Forge 1.20.1**:
+  - Исходный код: ветка [`main`](https://github.com/DySh-1789/Minecraft-mod-1/tree/main)
+  - Ветка со сборками: [`builds`](https://github.com/DySh-1789/Minecraft-mod-1/tree/builds)
+  - Прямая ссылка (**v1.0.3**): https://github.com/DySh-1789/Minecraft-mod-1/raw/builds/wintertale-1.0.3.jar
+- **Fabric 1.20.1** *(требуется Fabric API 0.91+)*:
+  - Исходный код: ветка [`fabric`](https://github.com/DySh-1789/Minecraft-mod-1/tree/fabric)
+  - Ветка со сборками: [`buildFabric`](https://github.com/DySh-1789/Minecraft-mod-1/tree/buildFabric)
+  - Прямая ссылка (**v1.0.3**): https://github.com/DySh-1789/Minecraft-mod-1/raw/buildFabric/wintertale-fabric-1.0.3.jar
 
 ## Сборка из исходников
 
