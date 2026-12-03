@@ -1376,6 +1376,13 @@ def validate_all() -> None:
         "entity.wintertale.frost_bolt",
         "biome.wintertale.festive_winter_forest",
         "tooltip.wintertale.gift_box",
+        "jei.wintertale.tangerine.info",
+        "jei.wintertale.winter_heart.info",
+        "jei.wintertale.frost_crystal.info",
+        "jei.wintertale.gift_box.info",
+        "jei.wintertale.frost_staff.info",
+        "jei.wintertale.warm_armor.info",
+        "jei.wintertale.warm_drinks.info",
     ]
     for key in required_keys:
         if key not in lang:
