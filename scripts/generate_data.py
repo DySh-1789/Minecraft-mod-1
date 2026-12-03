@@ -22,14 +22,14 @@ def write_json(path: Path, payload: dict) -> None:
 
 
 def generate_blockstates_and_models() -> None:
-    # Обычные кубы
+    # Обычные кубы (рендер-слои для Fabric задаются в WinterTaleClient через BlockRenderLayerMap)
     simple_cubes = [
-        ("frost_crystal_ore", None),
-        ("deepslate_frost_crystal_ore", None),
-        ("frost_crystal_block", None),
-        ("festive_spruce_leaves", "cutout_mipped"),
+        "frost_crystal_ore",
+        "deepslate_frost_crystal_ore",
+        "frost_crystal_block",
+        "festive_spruce_leaves",
     ]
-    for name, render_type in simple_cubes:
+    for name in simple_cubes:
         write_json(
             ASSETS / f"blockstates/{name}.json",
             {"variants": {"": {"model": f"wintertale:block/{name}"}}},
@@ -38,8 +38,6 @@ def generate_blockstates_and_models() -> None:
             "parent": "minecraft:block/cube_all",
             "textures": {"all": f"wintertale:block/{name}"},
         }
-        if render_type:
-            model["render_type"] = render_type
         write_json(ASSETS / f"models/block/{name}.json", model)
         write_json(
             ASSETS / f"models/item/{name}.json",
@@ -55,7 +53,6 @@ def generate_blockstates_and_models() -> None:
         ASSETS / "models/block/festive_spruce_sapling.json",
         {
             "parent": "minecraft:block/cross",
-            "render_type": "cutout",
             "textures": {"cross": "wintertale:block/festive_spruce_sapling"},
         },
     )
@@ -76,7 +73,6 @@ def generate_blockstates_and_models() -> None:
         ASSETS / "models/block/festive_star.json",
         {
             "parent": "minecraft:block/cross",
-            "render_type": "cutout",
             "textures": {"cross": "wintertale:block/festive_star"},
         },
     )
@@ -100,7 +96,6 @@ def generate_blockstates_and_models() -> None:
     write_json(
         ASSETS / "models/block/festive_garland.json",
         {
-            "render_type": "cutout",
             "ambientocclusion": False,
             "textures": {
                 "garland": "wintertale:block/festive_garland",
@@ -852,7 +847,7 @@ def generate_tags() -> None:
         },
     )
 
-    # Ванильные и Forge-теги для кастомного биома (снежные лисы, белые кролики, категории биома)
+    # Ванильные и Fabric conventional-теги для кастомного биома (снежные лисы, белые кролики, категории биома)
     for mc_biome_tag in ("is_overworld", "is_taiga", "spawns_snow_foxes", "spawns_white_rabbits"):
         write_json(
             MC_DATA / f"tags/worldgen/biome/{mc_biome_tag}.json",
@@ -903,6 +898,61 @@ def generate_tags() -> None:
     write_json(
         MC_DATA / "tags/blocks/saplings.json",
         {"replace": False, "values": ["wintertale:festive_spruce_sapling"]},
+    )
+
+    # Fabric conventional-теги блоков и предметов (c:*)
+    write_json(
+        C_DATA / "tags/blocks/ores.json",
+        {
+            "replace": False,
+            "values": [
+                "wintertale:frost_crystal_ore",
+                "wintertale:deepslate_frost_crystal_ore",
+            ],
+        },
+    )
+    write_json(
+        C_DATA / "tags/items/ores.json",
+        {
+            "replace": False,
+            "values": [
+                "wintertale:frost_crystal_ore",
+                "wintertale:deepslate_frost_crystal_ore",
+            ],
+        },
+    )
+    write_json(
+        C_DATA / "tags/items/gems.json",
+        {"replace": False, "values": ["wintertale:frost_crystal"]},
+    )
+    write_json(
+        C_DATA / "tags/items/foods.json",
+        {
+            "replace": False,
+            "values": [
+                "wintertale:tangerine",
+                "wintertale:gingerbread_cookie",
+                "wintertale:olivier_salad",
+                "wintertale:hot_cocoa",
+                "wintertale:spiced_berry_punch",
+            ],
+        },
+    )
+    write_json(
+        C_DATA / "tags/items/swords.json",
+        {"replace": False, "values": ["wintertale:frost_sword"]},
+    )
+    write_json(
+        C_DATA / "tags/items/pickaxes.json",
+        {"replace": False, "values": ["wintertale:frost_pickaxe"]},
+    )
+    write_json(
+        C_DATA / "tags/items/axes.json",
+        {"replace": False, "values": ["wintertale:frost_axe"]},
+    )
+    write_json(
+        C_DATA / "tags/items/shovels.json",
+        {"replace": False, "values": ["wintertale:frost_shovel"]},
     )
 
     # Теги предметов (листва, саженцы, тёплая одежда, инструменты MC 1.20.1)
@@ -1066,7 +1116,7 @@ def generate_worldgen() -> None:
         },
     )
 
-    # Биом «Праздничный зимний лес» (фичи и спавн мода добавляются единожды через biome_modifier)
+    # Биом «Праздничный зимний лес» (фичи и спавн мода добавляются единожды через Fabric BiomeModifications)
     write_json(
         DATA / "worldgen/biome/festive_winter_forest.json",
         {
@@ -1104,11 +1154,11 @@ def generate_worldgen() -> None:
                     "minecraft:ore_coal_lower",
                     "minecraft:ore_iron_upper",
                     "minecraft:ore_iron_middle",
-                    "minecraft:ore_copper",
                     "minecraft:ore_gold",
                     "minecraft:ore_redstone",
                     "minecraft:ore_diamond",
                     "minecraft:ore_lapis",
+                    "minecraft:ore_copper",
                 ],
                 [],
                 ["minecraft:spring_water", "minecraft:spring_lava"],

@@ -4,6 +4,7 @@ import com.dysh.wintertale.registry.ModEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -45,6 +46,11 @@ public class WarmWinterArmorItem extends ArmorItem {
                 && player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof WarmWinterArmorItem
                 && player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof WarmWinterArmorItem
                 && player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof WarmWinterArmorItem;
+    }
+
+    @Override
+    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
+        return repair.is(ItemTags.WOOL);
     }
 
     @Override

@@ -162,17 +162,11 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
         }
         for (int y = 1; y <= 10; y++) {
             this.placeBlock(level, bricks, 5, y, 10, box);
-            if (y <= 4 || y >= 8) {
-                this.placeBlock(level, bricks, 4, y, 9, box);
-                this.placeBlock(level, bricks, 6, y, 9, box);
-            }
+            this.placeBlock(level, bricks, 4, y, 9, box);
+            this.placeBlock(level, bricks, 6, y, 9, box);
             if (y >= 3) {
                 this.placeBlock(level, bricks, 5, y, 8, box);
             }
-        }
-        for (int y = 5; y <= 7; y++) {
-            this.placeBlock(level, bricks, 4, y, 9, box);
-            this.placeBlock(level, bricks, 6, y, 9, box);
         }
 
         // Красный ковёр в центре комнаты

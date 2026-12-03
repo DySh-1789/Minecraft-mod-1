@@ -1,5 +1,6 @@
 package com.dysh.wintertale.item;
 
+import net.fabricmc.fabric.api.mininglevel.v1.MiningLevelManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
@@ -32,7 +33,8 @@ public class FrostPickaxeItem extends PickaxeItem {
 
     @Override
     public boolean isCorrectToolForDrops(BlockState state) {
-        if (state.is(BlockTags.SNOW) || state.is(BlockTags.ICE)) {
+        if ((state.is(BlockTags.SNOW) || state.is(BlockTags.ICE))
+                && this.getTier().getLevel() >= MiningLevelManager.getRequiredMiningLevel(state)) {
             return true;
         }
         return super.isCorrectToolForDrops(state);

@@ -9,8 +9,13 @@ import net.minecraft.world.effect.MobEffect;
 
 public final class ModEffects {
     public static final MobEffect WARMTH = new WarmthEffect();
+    private static boolean registered;
 
     public static void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
         Registry.register(
                 BuiltInRegistries.MOB_EFFECT,
                 new ResourceLocation(WinterTaleMod.MOD_ID, "warmth"),

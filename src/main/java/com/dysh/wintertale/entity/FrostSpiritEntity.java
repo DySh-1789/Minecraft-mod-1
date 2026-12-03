@@ -3,6 +3,8 @@ package com.dysh.wintertale.entity;
 import com.dysh.wintertale.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -79,6 +81,35 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (this.hasRestriction()) {
+            BlockPos center = this.getRestrictCenter();
+            tag.putInt("HomeX", center.getX());
+            tag.putInt("HomeY", center.getY());
+            tag.putInt("HomeZ", center.getZ());
+            tag.putInt("HomeRadius", Math.round(this.getRestrictRadius()));
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("HomeRadius", Tag.TAG_ANY_NUMERIC)
+                && tag.contains("HomeX", Tag.TAG_ANY_NUMERIC)
+                && tag.contains("HomeY", Tag.TAG_ANY_NUMERIC)
+                && tag.contains("HomeZ", Tag.TAG_ANY_NUMERIC)) {
+            int radius = tag.getInt("HomeRadius");
+            if (radius >= 0) {
+                this.restrictTo(
+                        new BlockPos(tag.getInt("HomeX"), tag.getInt("HomeY"), tag.getInt("HomeZ")),
+                        radius
+                );
+            }
+        }
     }
 
     @Override
@@ -166,6 +197,7 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
         private final FrostSpiritEntity spirit;
         private int attackCooldown;
         private int strafeTime;
+        private int repathCooldown;
         private boolean strafeClockwise;
 
         FrostCombatGoal(FrostSpiritEntity spirit) {
@@ -180,10 +212,17 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
         }
 
         @Override
+        public void start() {
+            this.repathCooldown = 0;
+        }
+
+        @Override
         public void stop() {
             this.attackCooldown = 0;
             this.strafeTime = 0;
+            this.repathCooldown = 0;
             this.spirit.getMoveControl().strafe(0.0F, 0.0F);
+            this.spirit.getNavigation().stop();
         }
 
         @Override
@@ -204,9 +243,13 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
             if (this.attackCooldown > 0) {
                 this.attackCooldown--;
             }
+            if (this.repathCooldown > 0) {
+                this.repathCooldown--;
+            }
 
             if (distSq <= 6.25D && canSee) {
                 // Ближний бой — используем ATTACK_DAMAGE и слегка отступаем
+                this.repathCooldown = 0;
                 this.spirit.getNavigation().stop();
                 this.spirit.getMoveControl().strafe(-0.4F, this.strafeClockwise ? 0.35F : -0.35F);
                 if (this.attackCooldown <= 0) {
@@ -217,6 +260,7 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
                 }
             } else if (distSq <= 256.0D && canSee) {
                 // Средняя дистанция — стрейф и стрельба ледяными зарядами
+                this.repathCooldown = 0;
                 this.spirit.getNavigation().stop();
                 if (++this.strafeTime >= 25) {
                     if (this.spirit.getRandom().nextFloat() < 0.4F) {
@@ -231,7 +275,20 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
                     this.attackCooldown = 35;
                 }
             } else {
-                this.spirit.getNavigation().moveTo(target, 1.1D);
+                // Преследование цели вне прямой видимости или дальше 16 блоков:
+                // сбрасываем стрейф и троттлим перерасчёт A*-пути
+                this.spirit.getMoveControl().strafe(0.0F, 0.0F);
+                if (this.repathCooldown <= 0) {
+                    boolean moved = this.spirit.getNavigation().moveTo(target, 1.1D);
+                    int delay = 6 + this.spirit.getRandom().nextInt(5);
+                    if (distSq > 256.0D) {
+                        delay += 5;
+                    }
+                    if (!moved) {
+                        delay += 10;
+                    }
+                    this.repathCooldown = delay;
+                }
             }
         }
     }

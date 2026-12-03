@@ -1,6 +1,5 @@
 package com.dysh.wintertale.item;
 
-import com.google.common.base.Suppliers;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
@@ -58,7 +57,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
         this.equipSound = equipSound;
         this.toughness = toughness;
         this.knockbackResistance = knockbackResistance;
-        this.repairIngredient = Suppliers.memoize(repairIngredient::get);
+        this.repairIngredient = repairIngredient;
     }
 
     private static EnumMap<ArmorItem.Type, Integer> createProtectionMap(int boots, int leggings, int chestplate, int helmet) {

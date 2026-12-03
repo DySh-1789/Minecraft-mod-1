@@ -2,6 +2,5 @@
   "parent": "minecraft:block/cube_all",
   "textures": {
     "all": "wintertale:block/festive_spruce_leaves"
-  },
-  "render_type": "cutout_mipped"
+  }
 }

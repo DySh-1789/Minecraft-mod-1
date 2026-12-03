@@ -22,8 +22,11 @@ public class WarmthEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
-        // Сбрасываем обморожение раз в 4 тика — экономит обращения к SynchedEntityData без заметной задержки
-        if (entity.tickCount % 4 == 0 && entity.getTicksFrozen() > 0) {
+        // Все периодические проверки (4, 16, 60, 100) кратны 4 — пропускаем 75% тиков
+        if ((entity.tickCount & 3) != 0) {
+            return;
+        }
+        if (entity.getTicksFrozen() > 0) {
             entity.setTicksFrozen(0);
         }
 

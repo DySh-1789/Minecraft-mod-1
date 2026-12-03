@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WinterTaleBalanceTest {
@@ -48,6 +49,7 @@ class WinterTaleBalanceTest {
         assertEquals(5, mat.getDefenseForType(ArmorItem.Type.LEGGINGS));
         assertEquals(2, mat.getDefenseForType(ArmorItem.Type.BOOTS));
         assertTrue(mat.getDurabilityForType(ArmorItem.Type.CHESTPLATE) > 200);
+        assertNotSame(mat.getRepairIngredient(), mat.getRepairIngredient());
     }
 
     @Test

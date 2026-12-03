@@ -49,14 +49,10 @@ public class FrostStaffItem extends Item {
 
         if (player.isShiftKeyDown()) {
             castFrostNova(level, player, stack, hand);
-            if (!level.isClientSide()) {
-                player.getCooldowns().addCooldown(this, NOVA_COOLDOWN_TICKS);
-            }
+            player.getCooldowns().addCooldown(this, NOVA_COOLDOWN_TICKS);
         } else {
             castFrostBolt(level, player, stack, hand);
-            if (!level.isClientSide()) {
-                player.getCooldowns().addCooldown(this, BOLT_COOLDOWN_TICKS);
-            }
+            player.getCooldowns().addCooldown(this, BOLT_COOLDOWN_TICKS);
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
@@ -113,7 +109,7 @@ public class FrostStaffItem extends Item {
                     hitCount++;
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
                     if (target.canFreeze()) {
-                        target.setTicksFrozen(target.getTicksRequiredToFreeze() + 120);
+                        target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + 120));
                     }
                     double dx = target.getX() - player.getX();
                     double dz = target.getZ() - player.getZ();

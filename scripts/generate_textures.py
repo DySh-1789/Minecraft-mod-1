@@ -1015,8 +1015,11 @@ def main() -> None:
     generate_effect_icon()
     generate_armor_textures()
     generate_entity_texture()
+    armor_dir = ROOT / "src" / "main" / "resources" / "assets" / "minecraft" / "textures" / "models" / "armor"
     generated = sorted(TEX_ROOT.rglob("*.png"))
-    print(f"Сгенерировано {len(generated)} PNG-текстур в {TEX_ROOT}")
+    armor_generated = sorted(armor_dir.glob("wintertale_*.png")) if armor_dir.exists() else []
+    total = len(generated) + len(armor_generated)
+    print(f"Сгенерировано {total} PNG-текстур ({len(generated)} в {TEX_ROOT} + {len(armor_generated)} слоёв брони в {armor_dir})")
 
 
 if __name__ == "__main__":

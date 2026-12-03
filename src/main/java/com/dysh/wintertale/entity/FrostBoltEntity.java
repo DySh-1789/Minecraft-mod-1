@@ -98,12 +98,12 @@ public class FrostBoltEntity extends ThrowableItemProjectile {
 
         // Замораживаем только открытую поверхность воды (не под водой и не внутри сущностей)
         if (this.isInWater()) {
-            if (canModifyTerrain()) {
-                BlockPos center = this.blockPosition();
-                BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-                for (int dx = -1; dx <= 1; dx++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        cursor.set(center.getX() + dx, center.getY(), center.getZ() + dz);
+            BlockPos center = this.blockPosition();
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    cursor.set(center.getX() + dx, center.getY(), center.getZ() + dz);
+                    if (canModifyTerrain(cursor)) {
                         freezeSurfaceWaterAt(cursor);
                     }
                 }
@@ -133,7 +133,7 @@ public class FrostBoltEntity extends ThrowableItemProjectile {
         if (target.hurt(this.damageSources().thrown(this, owner), damage) && target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
             if (living.canFreeze()) {
-                living.setTicksFrozen(living.getTicksRequiredToFreeze() + 100);
+                living.setTicksFrozen(Math.max(living.getTicksFrozen(), living.getTicksRequiredToFreeze() + 100));
             }
         }
     }
@@ -141,27 +141,31 @@ public class FrostBoltEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (this.level().isClientSide() || !canModifyTerrain()) {
+        if (this.level().isClientSide()) {
             return;
         }
         BlockPos hitPos = result.getBlockPos();
         BlockPos adjacent = hitPos.relative(result.getDirection());
 
-        freezeSurfaceWaterAt(hitPos);
-        freezeSurfaceWaterAt(adjacent);
+        if (canModifyTerrain(hitPos)) {
+            freezeSurfaceWaterAt(hitPos);
+        }
+        if (canModifyTerrain(adjacent)) {
+            freezeSurfaceWaterAt(adjacent);
 
-        if (!this.level().dimensionType().ultraWarm()
-                && !this.level().getBiome(adjacent).value().warmEnoughToRain(adjacent)
-                && this.level().getBlockState(adjacent).isAir()
-                && Blocks.SNOW.defaultBlockState().canSurvive(this.level(), adjacent)) {
-            this.level().setBlockAndUpdate(adjacent, Blocks.SNOW.defaultBlockState());
+            if (!this.level().dimensionType().ultraWarm()
+                    && !this.level().getBiome(adjacent).value().warmEnoughToRain(adjacent)
+                    && this.level().getBlockState(adjacent).isAir()
+                    && Blocks.SNOW.defaultBlockState().canSurvive(this.level(), adjacent)) {
+                this.level().setBlockAndUpdate(adjacent, Blocks.SNOW.defaultBlockState());
+            }
         }
     }
 
-    private boolean canModifyTerrain() {
+    private boolean canModifyTerrain(BlockPos pos) {
         Entity owner = this.getOwner();
-        if (!this.fromSpirit && owner instanceof Player) {
-            return true;
+        if (!this.fromSpirit && owner instanceof Player player) {
+            return player.mayBuild() && this.level().mayInteract(player, pos);
         }
         return this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
