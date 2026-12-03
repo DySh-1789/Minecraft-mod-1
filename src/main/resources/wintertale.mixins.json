@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.dysh.wintertale.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "PowderSnowBlockMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

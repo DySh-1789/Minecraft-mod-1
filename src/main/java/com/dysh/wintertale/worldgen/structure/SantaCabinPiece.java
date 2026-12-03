@@ -36,11 +36,11 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
             new ResourceLocation(WinterTaleMod.MOD_ID, "chests/santa_cabin");
 
     public SantaCabinPiece(int x, int y, int z, Direction orientation) {
-        super(ModStructures.SANTA_CABIN_PIECE.get(), x, y, z, WIDTH, HEIGHT, DEPTH, orientation);
+        super(ModStructures.SANTA_CABIN_PIECE, x, y, z, WIDTH, HEIGHT, DEPTH, orientation);
     }
 
     public SantaCabinPiece(CompoundTag tag) {
-        super(ModStructures.SANTA_CABIN_PIECE.get(), tag);
+        super(ModStructures.SANTA_CABIN_PIECE, tag);
     }
 
     @Override
@@ -70,7 +70,7 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
         BlockState air = Blocks.AIR.defaultBlockState();
         BlockState snowLayer = Blocks.SNOW.defaultBlockState();
         BlockState redCarpet = Blocks.RED_CARPET.defaultBlockState();
-        BlockState festiveLeaves = ModBlocks.FESTIVE_SPRUCE_LEAVES.get().defaultBlockState()
+        BlockState festiveLeaves = ModBlocks.FESTIVE_SPRUCE_LEAVES.defaultBlockState()
                 .setValue(LeavesBlock.PERSISTENT, true);
 
         // Фундамент ниже уровня пола (y = -1 и вниз до твёрдой земли)
@@ -92,7 +92,7 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
         this.generateBox(level, box, 2, 1, 2, 8, 8, 8, air, air, false);
         this.generateBox(level, box, 4, 1, 0, 6, 3, 0, air, air, false);
 
-        // Четыре вертикальные стены (y = 1..4) — интерьер y = 1..4 остаётся открытым до конька
+        // Четыре вертикальные стены (y = 1..4)
         this.generateBox(level, box, 1, 1, 1, 9, 4, 1, planks, planks, false);
         this.generateBox(level, box, 1, 1, 9, 9, 4, 9, planks, planks, false);
         this.generateBox(level, box, 1, 1, 2, 1, 4, 8, planks, planks, false);
@@ -124,7 +124,7 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
         this.fillColumnDown(level, cobble, 5, -1, 0, box);
 
         // Гирлянды на фасаде (FACING=SOUTH прижимает модель к стене z=1 во всех 4 поворотах)
-        BlockState frontGarland = ModBlocks.FESTIVE_GARLAND.get().defaultBlockState()
+        BlockState frontGarland = ModBlocks.FESTIVE_GARLAND.defaultBlockState()
                 .setValue(FestiveGarlandBlock.FACING, Direction.SOUTH);
         this.placeBlock(level, frontGarland, 3, 4, 0, box);
         this.placeBlock(level, frontGarland, 5, 4, 0, box);
@@ -141,13 +141,11 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
                 this.placeBlock(level, snowLayer, minX, y + 1, z, box);
                 this.placeBlock(level, snowLayer, maxX, y + 1, z, box);
             }
-            // Фронтоны спереди и сзади
             if (minX + 1 <= maxX - 1) {
                 this.generateBox(level, box, minX + 1, y, 1, maxX - 1, y, 1, planks, planks, false);
                 this.generateBox(level, box, minX + 1, y, 9, maxX - 1, y, 9, planks, planks, false);
             }
         }
-        // Центральный конёк крыши (x = 5, y = 9) и снег сверху (y = 10)
         for (int z = 0; z <= 10; z++) {
             this.placeBlock(level, planks, 5, 9, z, box);
             this.placeBlock(level, snowLayer, 5, 10, z, box);
@@ -172,7 +170,6 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
                 this.placeBlock(level, bricks, 5, y, 8, box);
             }
         }
-        // Боковые кирпичные стенки дымохода в зоне крыши (y = 5..7)
         for (int y = 5; y <= 7; y++) {
             this.placeBlock(level, bricks, 4, y, 9, box);
             this.placeBlock(level, bricks, 6, y, 9, box);
@@ -198,12 +195,12 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
         this.placeBlock(level, festiveLeaves, 2, 3, 6, box);
         this.placeBlock(level, festiveLeaves, 4, 3, 6, box);
         this.placeBlock(level, festiveLeaves, 3, 4, 6, box);
-        this.placeBlock(level, ModBlocks.FESTIVE_STAR.get().defaultBlockState(), 3, 5, 6, box);
+        this.placeBlock(level, ModBlocks.FESTIVE_STAR.defaultBlockState(), 3, 5, 6, box);
 
         // Подарочные коробки под ёлкой
-        this.placeBlock(level, ModBlocks.GIFT_BOX_RED.get().defaultBlockState(), 2, 1, 5, box);
-        this.placeBlock(level, ModBlocks.GIFT_BOX_BLUE.get().defaultBlockState(), 2, 1, 6, box);
-        this.placeBlock(level, ModBlocks.GIFT_BOX_GOLD.get().defaultBlockState(), 2, 1, 7, box);
+        this.placeBlock(level, ModBlocks.GIFT_BOX_RED.defaultBlockState(), 2, 1, 5, box);
+        this.placeBlock(level, ModBlocks.GIFT_BOX_BLUE.defaultBlockState(), 2, 1, 6, box);
+        this.placeBlock(level, ModBlocks.GIFT_BOX_GOLD.defaultBlockState(), 2, 1, 7, box);
 
         // Праздничный сундук с лутом справа (x = 8, z = 7)
         this.createChest(level, box, random, 8, 1, 7, CHEST_LOOT);

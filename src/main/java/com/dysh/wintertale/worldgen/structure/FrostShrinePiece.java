@@ -19,7 +19,6 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
-import net.minecraftforge.event.ForgeEventFactory;
 
 /**
  * Программная генерация Ледяного святилища:
@@ -39,11 +38,11 @@ public class FrostShrinePiece extends ScatteredFeaturePiece {
     private boolean spawnedGuardian;
 
     public FrostShrinePiece(int x, int y, int z, Direction orientation) {
-        super(ModStructures.FROST_SHRINE_PIECE.get(), x, y, z, WIDTH, HEIGHT, DEPTH, orientation);
+        super(ModStructures.FROST_SHRINE_PIECE, x, y, z, WIDTH, HEIGHT, DEPTH, orientation);
     }
 
     public FrostShrinePiece(CompoundTag tag) {
-        super(ModStructures.FROST_SHRINE_PIECE.get(), tag);
+        super(ModStructures.FROST_SHRINE_PIECE, tag);
         this.spawnedGuardian = tag.getBoolean("SpawnedGuardian");
     }
 
@@ -70,8 +69,8 @@ public class FrostShrinePiece extends ScatteredFeaturePiece {
         BlockState packedIce = Blocks.PACKED_ICE.defaultBlockState();
         BlockState blueIce = Blocks.BLUE_ICE.defaultBlockState();
         BlockState snowBlock = Blocks.SNOW_BLOCK.defaultBlockState();
-        BlockState crystalBlock = ModBlocks.FROST_CRYSTAL_BLOCK.get().defaultBlockState();
-        BlockState crystalOre = ModBlocks.FROST_CRYSTAL_ORE.get().defaultBlockState();
+        BlockState crystalBlock = ModBlocks.FROST_CRYSTAL_BLOCK.defaultBlockState();
+        BlockState crystalOre = ModBlocks.FROST_CRYSTAL_ORE.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
         // Очищаем пространство внутри беседки
@@ -109,7 +108,7 @@ public class FrostShrinePiece extends ScatteredFeaturePiece {
 
         this.generateBox(level, box, 3, 8, 3, 5, 8, 5, blueIce, blueIce, false);
         this.placeBlock(level, crystalBlock, 4, 8, 4, box);
-        this.placeBlock(level, ModBlocks.FESTIVE_STAR.get().defaultBlockState(), 4, 9, 4, box);
+        this.placeBlock(level, ModBlocks.FESTIVE_STAR.defaultBlockState(), 4, 9, 4, box);
 
         // Центральный алтарь и сундук с сокровищами
         this.placeBlock(level, blueIce, 4, 1, 4, box);
@@ -120,7 +119,7 @@ public class FrostShrinePiece extends ScatteredFeaturePiece {
         BlockPos guardianPos = this.getWorldPos(4, 1, 5);
         if (!this.spawnedGuardian && box.isInside(guardianPos)) {
             this.spawnedGuardian = true;
-            FrostSpiritEntity guardian = ModEntities.FROST_SPIRIT.get().create(level.getLevel());
+            FrostSpiritEntity guardian = ModEntities.FROST_SPIRIT.create(level.getLevel());
             if (guardian != null) {
                 guardian.setPersistenceRequired();
                 guardian.restrictTo(guardianPos, 12);
@@ -131,14 +130,7 @@ public class FrostShrinePiece extends ScatteredFeaturePiece {
                         0.0F,
                         0.0F
                 );
-                ForgeEventFactory.onFinalizeSpawn(
-                        guardian,
-                        level,
-                        level.getCurrentDifficultyAt(guardianPos),
-                        MobSpawnType.STRUCTURE,
-                        null,
-                        null
-                );
+                guardian.finalizeSpawn(level, level.getCurrentDifficultyAt(guardianPos), MobSpawnType.STRUCTURE, null, null);
                 level.addFreshEntityWithPassengers(guardian);
             }
         }

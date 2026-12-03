@@ -7,13 +7,22 @@ import com.dysh.wintertale.item.ModArmorMaterials;
 import com.dysh.wintertale.item.ModFoods;
 import com.dysh.wintertale.worldgen.structure.FrostShrinePiece;
 import com.dysh.wintertale.worldgen.structure.SantaCabinPiece;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ArmorItem;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WinterTaleBalanceTest {
+
+    @BeforeAll
+    static void bootstrapMinecraft() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
 
     @Test
     void modIdIsValidNamespace() {
@@ -33,7 +42,7 @@ class WinterTaleBalanceTest {
     @Test
     void warmArmorMaterialStatsAreBalanced() {
         ModArmorMaterials mat = ModArmorMaterials.WARM_FUR;
-        assertEquals("wintertale:warm_fur", mat.getName());
+        assertEquals("wintertale_warm_fur", mat.getName());
         assertEquals(2, mat.getDefenseForType(ArmorItem.Type.HELMET));
         assertEquals(6, mat.getDefenseForType(ArmorItem.Type.CHESTPLATE));
         assertEquals(5, mat.getDefenseForType(ArmorItem.Type.LEGGINGS));
@@ -61,8 +70,6 @@ class WinterTaleBalanceTest {
     void frostSpiritModelUvAtlasFitsWithinTextureBounds() {
         assertEquals(64, FrostSpiritModel.TEXTURE_WIDTH);
         assertEquals(64, FrostSpiritModel.TEXTURE_HEIGHT);
-        // Проверяем, что все UV-боксы гарантированно укладываются в 64x64:
-        // head (0,0) + 32x16, arms (36,0) + 12x14, crown (0,16) + 36x12, torso (0,28) + 30x19, tail (32,28) + 20x9
         assertTrue(36 + 12 <= FrostSpiritModel.TEXTURE_WIDTH);
         assertTrue(0 + 36 <= FrostSpiritModel.TEXTURE_WIDTH);
         assertTrue(32 + 20 <= FrostSpiritModel.TEXTURE_WIDTH);

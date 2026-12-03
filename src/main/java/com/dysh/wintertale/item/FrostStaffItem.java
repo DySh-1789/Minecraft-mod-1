@@ -77,7 +77,7 @@ public class FrostStaffItem extends Item {
 
         if (!level.isClientSide()) {
             FrostBoltEntity bolt = new FrostBoltEntity(level, player);
-            bolt.setItem(new ItemStack(ModItems.FROST_BOLT.get()));
+            bolt.setItem(new ItemStack(ModItems.FROST_BOLT));
             bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.65F, 0.8F);
             level.addFreshEntity(bolt);
 
@@ -175,7 +175,7 @@ public class FrostStaffItem extends Item {
 
     @Override
     public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-        return repair.is(ModItems.FROST_CRYSTAL.get()) || super.isValidRepairItem(toRepair, repair);
+        return repair.is(ModItems.FROST_CRYSTAL) || super.isValidRepairItem(toRepair, repair);
     }
 
     @Override

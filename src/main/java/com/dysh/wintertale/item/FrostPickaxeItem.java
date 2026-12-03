@@ -31,11 +31,11 @@ public class FrostPickaxeItem extends PickaxeItem {
     }
 
     @Override
-    public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+    public boolean isCorrectToolForDrops(BlockState state) {
         if (state.is(BlockTags.SNOW) || state.is(BlockTags.ICE)) {
             return true;
         }
-        return super.isCorrectToolForDrops(stack, state);
+        return super.isCorrectToolForDrops(state);
     }
 
     @Override

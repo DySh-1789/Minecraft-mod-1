@@ -13,7 +13,7 @@ RES = ROOT / "src" / "main" / "resources"
 ASSETS = RES / "assets" / "wintertale"
 DATA = RES / "data" / "wintertale"
 MC_DATA = RES / "data" / "minecraft"
-FORGE_DATA = RES / "data" / "forge"
+C_DATA = RES / "data" / "c"
 
 
 def write_json(path: Path, payload: dict) -> None:
@@ -858,9 +858,9 @@ def generate_tags() -> None:
             MC_DATA / f"tags/worldgen/biome/{mc_biome_tag}.json",
             {"replace": False, "values": [{"id": "wintertale:festive_winter_forest", "required": False}]},
         )
-    for forge_biome_tag in ("is_snowy", "is_cold"):
+    for c_biome_tag in ("snowy", "climate_cold"):
         write_json(
-            FORGE_DATA / f"tags/worldgen/biome/{forge_biome_tag}.json",
+            C_DATA / f"tags/worldgen/biome/{c_biome_tag}.json",
             {"replace": False, "values": [{"id": "wintertale:festive_winter_forest", "required": False}]},
         )
 
@@ -1183,39 +1183,6 @@ def generate_worldgen() -> None:
         },
     )
 
-    # Forge Biome Modifiers для холодных биомов Верхнего мира
-    write_json(
-        DATA / "forge/biome_modifier/add_frost_crystal_ore.json",
-        {
-            "type": "forge:add_features",
-            "biomes": "#wintertale:cold_biomes",
-            "features": "wintertale:frost_crystal_ore",
-            "step": "underground_ores",
-        },
-    )
-    write_json(
-        DATA / "forge/biome_modifier/add_festive_trees.json",
-        {
-            "type": "forge:add_features",
-            "biomes": "#wintertale:cold_biomes",
-            "features": "wintertale:festive_spruce_tree",
-            "step": "vegetal_decoration",
-        },
-    )
-    write_json(
-        DATA / "forge/biome_modifier/add_frost_spirit_spawns.json",
-        {
-            "type": "forge:add_spawns",
-            "biomes": "#wintertale:cold_biomes",
-            "spawners": {
-                "type": "wintertale:frost_spirit",
-                "weight": 20,
-                "minCount": 1,
-                "maxCount": 2,
-            },
-        },
-    )
-
 
 def generate_advancements() -> None:
     write_json(
@@ -1388,14 +1355,12 @@ def validate_all() -> None:
         if key not in lang:
             errors.append(f"Отсутствует перевод ключа {key} в ru_ru.json")
 
-    # 5. Проверяем отсутствие дубликатов фич между биомом и biome_modifier
+    # 5. Проверяем, что фичи мода добавляются через Fabric BiomeModifications, а не продублированы в JSON биома
     biome_data = json.loads((DATA / "worldgen/biome/festive_winter_forest.json").read_text(encoding="utf-8"))
     biome_features = {f for step in biome_data.get("features", []) for f in step}
-    for mod_file in sorted((DATA / "forge/biome_modifier").glob("*.json")):
-        mod_data = json.loads(mod_file.read_text(encoding="utf-8"))
-        feat = mod_data.get("features")
-        if isinstance(feat, str) and feat in biome_features:
-            errors.append(f"Дубликат фичи {feat} в festive_winter_forest.json и {mod_file.name}")
+    for mod_feat in ("wintertale:frost_crystal_ore", "wintertale:festive_spruce_tree"):
+        if mod_feat in biome_features:
+            errors.append(f"Дубликат фичи {mod_feat} в festive_winter_forest.json")
 
     # 6. Проверяем наличие анлока Книги рецептов для каждого рецепта
     for recipe_file in sorted((DATA / "recipes").glob("*.json")):
@@ -1403,11 +1368,12 @@ def validate_all() -> None:
         if not unlock.exists():
             errors.append(f"Нет анлока Книги рецептов для {recipe_file.name}")
 
-    # 7. Проверяем размеры текстуры моба (64x64) и брони (64x32)
+    # 7. Проверяем размеры текстуры моба (64x64) и брони Fabric (64x32)
+    mc_armor = RES / "assets/minecraft/textures/models/armor"
     expected_dims = [
         (ASSETS / "textures/entity/frost_spirit.png", (64, 64)),
-        (ASSETS / "textures/models/armor/warm_fur_layer_1.png", (64, 32)),
-        (ASSETS / "textures/models/armor/warm_fur_layer_2.png", (64, 32)),
+        (mc_armor / "wintertale_warm_fur_layer_1.png", (64, 32)),
+        (mc_armor / "wintertale_warm_fur_layer_2.png", (64, 32)),
     ]
     for png_path, (exp_w, exp_h) in expected_dims:
         header = png_path.read_bytes()[:24]

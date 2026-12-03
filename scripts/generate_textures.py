@@ -953,7 +953,8 @@ def generate_armor_textures() -> None:
     fill_rect(l1, 40, 27, 56, 29, fur)        # меховые манжеты
     fill_rect(l1, 40, 27, 56, 28, fur_shadow)
 
-    write_png(TEX_ROOT / "models/armor/warm_fur_layer_1.png", 64, 32, l1)
+    mc_armor = ROOT / "src" / "main" / "resources" / "assets" / "minecraft" / "textures" / "models" / "armor"
+    write_png(mc_armor / "wintertale_warm_fur_layer_1.png", 64, 32, l1)
 
     # Layer 2 (64x32): Утеплённые штаны — только пояс (y=27..32 на туловище) и штанины (y=20..29)
     l2 = blank(64, 32)
@@ -965,7 +966,7 @@ def generate_armor_textures() -> None:
     fill_rect(l2, 4, 16, 8, 20, red_dark)
     fill_rect(l2, 0, 20, 16, 29, red_dark)
     fill_rect(l2, 0, 27, 16, 29, fur_shadow)
-    write_png(TEX_ROOT / "models/armor/warm_fur_layer_2.png", 64, 32, l2)
+    write_png(mc_armor / "wintertale_warm_fur_layer_2.png", 64, 32, l2)
 
 
 def generate_entity_texture() -> None:

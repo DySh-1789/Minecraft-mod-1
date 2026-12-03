@@ -40,7 +40,7 @@ public class WarmDrinkItem extends Item {
             return result;
         }
 
-        ItemStack emptyMug = new ItemStack(ModItems.FESTIVE_MUG.get());
+        ItemStack emptyMug = new ItemStack(ModItems.FESTIVE_MUG);
         if (result.isEmpty()) {
             return emptyMug;
         }

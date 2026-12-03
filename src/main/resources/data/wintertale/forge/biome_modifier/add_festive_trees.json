@@ -1,6 +1,0 @@
-{
-  "type": "forge:add_features",
-  "biomes": "#wintertale:cold_biomes",
-  "features": "wintertale:festive_spruce_tree",
-  "step": "vegetal_decoration"
-}

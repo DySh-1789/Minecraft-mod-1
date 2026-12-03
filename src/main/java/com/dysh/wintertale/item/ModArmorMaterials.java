@@ -1,20 +1,19 @@
 package com.dysh.wintertale.item;
 
-import com.dysh.wintertale.WinterTaleMod;
+import com.google.common.base.Suppliers;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.util.Lazy;
 
 import java.util.EnumMap;
 import java.util.function.Supplier;
 
 public enum ModArmorMaterials implements ArmorMaterial {
     WARM_FUR(
-            "warm_fur",
+            "wintertale_warm_fur",
             18,
             createProtectionMap(2, 5, 6, 2),
             16,
@@ -40,7 +39,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
     private final Supplier<SoundEvent> equipSound;
     private final float toughness;
     private final float knockbackResistance;
-    private final Lazy<Ingredient> repairIngredient;
+    private final Supplier<Ingredient> repairIngredient;
 
     ModArmorMaterials(
             String name,
@@ -59,7 +58,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
         this.equipSound = equipSound;
         this.toughness = toughness;
         this.knockbackResistance = knockbackResistance;
-        this.repairIngredient = Lazy.concurrentOf(repairIngredient);
+        this.repairIngredient = Suppliers.memoize(repairIngredient::get);
     }
 
     private static EnumMap<ArmorItem.Type, Integer> createProtectionMap(int boots, int leggings, int chestplate, int helmet) {
@@ -98,7 +97,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
 
     @Override
     public String getName() {
-        return WinterTaleMod.MOD_ID + ":" + this.name;
+        return this.name;
     }
 
     @Override

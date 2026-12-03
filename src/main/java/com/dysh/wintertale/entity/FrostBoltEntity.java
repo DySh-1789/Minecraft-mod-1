@@ -17,6 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,7 +25,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraftforge.event.ForgeEventFactory;
 
 /**
  * Ледяной заряд, выпускаемый Посохом Мороза или Ледяным стражем.
@@ -40,13 +40,13 @@ public class FrostBoltEntity extends ThrowableItemProjectile {
     }
 
     public FrostBoltEntity(Level level, LivingEntity shooter) {
-        super(ModEntities.FROST_BOLT.get(), shooter, level);
+        super(ModEntities.FROST_BOLT, shooter, level);
         this.fromSpirit = shooter instanceof FrostSpiritEntity;
     }
 
     @Override
     protected Item getDefaultItem() {
-        return ModItems.FROST_BOLT.get();
+        return ModItems.FROST_BOLT;
     }
 
     @Override
@@ -163,7 +163,7 @@ public class FrostBoltEntity extends ThrowableItemProjectile {
         if (!this.fromSpirit && owner instanceof Player) {
             return true;
         }
-        return ForgeEventFactory.getMobGriefingEvent(this.level(), owner);
+        return this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
     private void freezeSurfaceWaterAt(BlockPos pos) {

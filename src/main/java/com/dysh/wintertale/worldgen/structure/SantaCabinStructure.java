@@ -66,6 +66,6 @@ public class SantaCabinStructure extends Structure {
 
     @Override
     public StructureType<?> type() {
-        return ModStructures.SANTA_CABIN.get();
+        return ModStructures.SANTA_CABIN;
     }
 }

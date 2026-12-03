@@ -64,6 +64,6 @@ public class FrostShrineStructure extends Structure {
 
     @Override
     public StructureType<?> type() {
-        return ModStructures.FROST_SHRINE.get();
+        return ModStructures.FROST_SHRINE;
     }
 }

@@ -15,9 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Опциональная интеграция с Just Enough Items (JEI):
- * добавляет русские инфо-страницы для некрафтовых предметов и особых механик,
- * а также скрывает служебный предмет-снаряд frost_bolt из списка ингредиентов.
+ * Опциональная интеграция с Just Enough Items (JEI) для Fabric (подключается через fabric.mod.json -> jei_mod_plugin).
  */
 @JeiPlugin
 public class WinterTaleJeiPlugin implements IModPlugin {
@@ -32,22 +30,22 @@ public class WinterTaleJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addIngredientInfo(
-                new ItemStack(ModItems.TANGERINE.get()),
+                new ItemStack(ModItems.TANGERINE),
                 VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.wintertale.tangerine.info")
         );
 
         registration.addIngredientInfo(
-                new ItemStack(ModItems.WINTER_HEART.get()),
+                new ItemStack(ModItems.WINTER_HEART),
                 VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.wintertale.winter_heart.info")
         );
 
         registration.addIngredientInfo(
                 List.of(
-                        new ItemStack(ModItems.FROST_CRYSTAL.get()),
-                        new ItemStack(ModBlocks.FROST_CRYSTAL_ORE.get()),
-                        new ItemStack(ModBlocks.DEEPSLATE_FROST_CRYSTAL_ORE.get())
+                        new ItemStack(ModItems.FROST_CRYSTAL),
+                        new ItemStack(ModBlocks.FROST_CRYSTAL_ORE),
+                        new ItemStack(ModBlocks.DEEPSLATE_FROST_CRYSTAL_ORE)
                 ),
                 VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.wintertale.frost_crystal.info")
@@ -55,26 +53,26 @@ public class WinterTaleJeiPlugin implements IModPlugin {
 
         registration.addIngredientInfo(
                 List.of(
-                        new ItemStack(ModBlocks.GIFT_BOX_RED.get()),
-                        new ItemStack(ModBlocks.GIFT_BOX_BLUE.get()),
-                        new ItemStack(ModBlocks.GIFT_BOX_GOLD.get())
+                        new ItemStack(ModBlocks.GIFT_BOX_RED),
+                        new ItemStack(ModBlocks.GIFT_BOX_BLUE),
+                        new ItemStack(ModBlocks.GIFT_BOX_GOLD)
                 ),
                 VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.wintertale.gift_box.info")
         );
 
         registration.addIngredientInfo(
-                new ItemStack(ModItems.FROST_STAFF.get()),
+                new ItemStack(ModItems.FROST_STAFF),
                 VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.wintertale.frost_staff.info")
         );
 
         registration.addIngredientInfo(
                 List.of(
-                        new ItemStack(ModItems.WINTER_HAT.get()),
-                        new ItemStack(ModItems.WINTER_COAT.get()),
-                        new ItemStack(ModItems.WINTER_LEGGINGS.get()),
-                        new ItemStack(ModItems.WINTER_BOOTS.get())
+                        new ItemStack(ModItems.WINTER_HAT),
+                        new ItemStack(ModItems.WINTER_COAT),
+                        new ItemStack(ModItems.WINTER_LEGGINGS),
+                        new ItemStack(ModItems.WINTER_BOOTS)
                 ),
                 VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.wintertale.warm_armor.info")
@@ -82,8 +80,8 @@ public class WinterTaleJeiPlugin implements IModPlugin {
 
         registration.addIngredientInfo(
                 List.of(
-                        new ItemStack(ModItems.HOT_COCOA.get()),
-                        new ItemStack(ModItems.SPICED_BERRY_PUNCH.get())
+                        new ItemStack(ModItems.HOT_COCOA),
+                        new ItemStack(ModItems.SPICED_BERRY_PUNCH)
                 ),
                 VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.wintertale.warm_drinks.info")
@@ -94,7 +92,7 @@ public class WinterTaleJeiPlugin implements IModPlugin {
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(
                 VanillaTypes.ITEM_STACK,
-                List.of(new ItemStack(ModItems.FROST_BOLT.get()))
+                List.of(new ItemStack(ModItems.FROST_BOLT))
         );
     }
 }

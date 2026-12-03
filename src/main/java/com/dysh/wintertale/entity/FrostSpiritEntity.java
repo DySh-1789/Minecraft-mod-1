@@ -104,7 +104,7 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
     @Override
     public void performRangedAttack(LivingEntity target, float velocity) {
         FrostBoltEntity bolt = new FrostBoltEntity(this.level(), this);
-        bolt.setItem(new ItemStack(ModItems.FROST_BOLT.get()));
+        bolt.setItem(new ItemStack(ModItems.FROST_BOLT));
         double dx = target.getX() - this.getX();
         double dy = target.getEyeY() - 0.35D - bolt.getY();
         double dz = target.getZ() - this.getZ();
