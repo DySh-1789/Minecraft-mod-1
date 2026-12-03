@@ -14,6 +14,9 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,13 +30,14 @@ import java.util.List;
 
 /**
  * Посох Мороза:
- * - ПКМ: выпускает ледяной заряд, замораживающий врагов и воду.
+ * - ПКМ: выпускает ледяной заряд, замораживающий врагов и поверхность воды.
  * - Shift + ПКМ: создаёт морозную волну вокруг игрока, отбрасывающую и замедляющую врагов.
  */
 public class FrostStaffItem extends Item {
     public static final int BOLT_COOLDOWN_TICKS = 30;
     public static final int NOVA_COOLDOWN_TICKS = 160;
     public static final double NOVA_RADIUS = 5.0D;
+    private static final int NOVA_PARTICLE_POINTS = 16;
 
     public FrostStaffItem(Properties properties) {
         super(properties);
@@ -45,10 +49,14 @@ public class FrostStaffItem extends Item {
 
         if (player.isShiftKeyDown()) {
             castFrostNova(level, player, stack, hand);
-            player.getCooldowns().addCooldown(this, NOVA_COOLDOWN_TICKS);
+            if (!level.isClientSide()) {
+                player.getCooldowns().addCooldown(this, NOVA_COOLDOWN_TICKS);
+            }
         } else {
             castFrostBolt(level, player, stack, hand);
-            player.getCooldowns().addCooldown(this, BOLT_COOLDOWN_TICKS);
+            if (!level.isClientSide()) {
+                player.getCooldowns().addCooldown(this, BOLT_COOLDOWN_TICKS);
+            }
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
@@ -96,38 +104,73 @@ public class FrostStaffItem extends Item {
             List<LivingEntity> targets = serverLevel.getEntitiesOfClass(
                     LivingEntity.class,
                     area,
-                    entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player)
+                    entity -> isValidNovaTarget(player, entity)
             );
 
+            int hitCount = 0;
             for (LivingEntity target : targets) {
-                target.hurt(level.damageSources().indirectMagic(player, player), 4.0F);
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
-                if (target.canFreeze()) {
-                    target.setTicksFrozen(target.getTicksRequiredToFreeze() + 120);
+                if (target.hurt(level.damageSources().indirectMagic(player, player), 4.0F)) {
+                    hitCount++;
+                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
+                    if (target.canFreeze()) {
+                        target.setTicksFrozen(target.getTicksRequiredToFreeze() + 120);
+                    }
+                    double dx = target.getX() - player.getX();
+                    double dz = target.getZ() - player.getZ();
+                    double horizLenSq = dx * dx + dz * dz;
+                    if (horizLenSq < 1.0E-4D) {
+                        Vec3 look = player.getLookAngle();
+                        dx = look.x;
+                        dz = look.z;
+                        horizLenSq = dx * dx + dz * dz;
+                    }
+                    double invLen = horizLenSq > 1.0E-4D ? (0.9D / Math.sqrt(horizLenSq)) : 0.0D;
+                    target.push(dx * invLen, 0.35D, dz * invLen);
+                    target.hurtMarked = true;
                 }
-                Vec3 push = target.position().subtract(player.position()).normalize().scale(0.9D);
-                target.push(push.x, 0.35D, push.z);
             }
 
-            for (int i = 0; i < 36; i++) {
-                double angle = (Math.PI * 2.0D * i) / 36.0D;
-                double rx = player.getX() + Math.cos(angle) * 2.5D;
-                double rz = player.getZ() + Math.sin(angle) * 2.5D;
+            for (int i = 0; i < NOVA_PARTICLE_POINTS; i++) {
+                double angle = (Math.PI * 2.0D * i) / NOVA_PARTICLE_POINTS;
+                double rx = player.getX() + Math.cos(angle) * 2.6D;
+                double rz = player.getZ() + Math.sin(angle) * 2.6D;
                 serverLevel.sendParticles(
                         ParticleTypes.SNOWFLAKE,
                         rx,
                         player.getY() + 0.8D,
                         rz,
-                        3,
-                        0.2D, 0.2D, 0.2D,
+                        5,
+                        0.3D, 0.25D, 0.3D,
                         0.08D
                 );
             }
 
             if (!player.getAbilities().instabuild) {
-                stack.hurtAndBreak(3, player, p -> p.broadcastBreakEvent(hand));
+                int durabilityCost = hitCount > 0 ? 3 : 1;
+                stack.hurtAndBreak(durabilityCost, player, p -> p.broadcastBreakEvent(hand));
             }
         }
+    }
+
+    private static boolean isValidNovaTarget(Player caster, LivingEntity entity) {
+        if (entity == caster || !entity.isAlive() || entity.isSpectator() || entity instanceof ArmorStand) {
+            return false;
+        }
+        if (entity.isAlliedTo(caster)) {
+            return false;
+        }
+        if (entity instanceof OwnableEntity ownable && caster.getUUID().equals(ownable.getOwnerUUID())) {
+            return false;
+        }
+        if (entity instanceof Player otherPlayer) {
+            return !otherPlayer.isCreative() && caster.canHarmPlayer(otherPlayer);
+        }
+        return entity instanceof Enemy;
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return 14;
     }
 
     @Override

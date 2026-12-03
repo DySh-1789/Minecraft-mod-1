@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "ingredients": [
     {
       "item": "wintertale:frost_crystal_block"
@@ -8,5 +9,6 @@
   "result": {
     "item": "wintertale:frost_crystal",
     "count": 9
-  }
+  },
+  "group": "frost_crystal"
 }

@@ -4,7 +4,9 @@ import com.dysh.wintertale.WinterTaleMod;
 import com.dysh.wintertale.registry.ModEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
@@ -35,29 +37,30 @@ public class WarmWinterArmorItem extends ArmorItem {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
+        if (event.phase != TickEvent.Phase.END || event.side.isClient()) {
             return;
         }
         Player player = event.player;
-        if (player.level().isClientSide() || player.tickCount % 20 != 0) {
+        if (player.tickCount % 20 != 0 || !player.isAlive() || player.isSpectator()) {
             return;
         }
         if (hasFullWarmArmor(player)) {
-            player.setTicksFrozen(0);
-            MobEffectInstance current = player.getEffect(ModEffects.WARMTH.get());
+            if (player.getTicksFrozen() > 0) {
+                player.setTicksFrozen(0);
+            }
+            MobEffect warmth = ModEffects.WARMTH.get();
+            MobEffectInstance current = player.getEffect(warmth);
             if (current == null || current.getDuration() < 40) {
-                player.addEffect(new MobEffectInstance(ModEffects.WARMTH.get(), 80, 0, true, false, true));
+                player.addEffect(new MobEffectInstance(warmth, 80, 0, true, false, true));
             }
         }
     }
 
     public static boolean hasFullWarmArmor(Player player) {
-        for (ItemStack armorStack : player.getArmorSlots()) {
-            if (!(armorStack.getItem() instanceof WarmWinterArmorItem)) {
-                return false;
-            }
-        }
-        return true;
+        return player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof WarmWinterArmorItem
+                && player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof WarmWinterArmorItem
+                && player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof WarmWinterArmorItem
+                && player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof WarmWinterArmorItem;
     }
 
     @Override

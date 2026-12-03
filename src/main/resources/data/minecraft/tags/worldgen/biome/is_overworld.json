@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "wintertale:festive_winter_forest",
+      "required": false
+    }
+  ]
+}

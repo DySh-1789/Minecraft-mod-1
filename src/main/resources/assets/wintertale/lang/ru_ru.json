@@ -43,8 +43,9 @@
 
   "biome.wintertale.festive_winter_forest": "Праздничный зимний лес",
 
-  "tooltip.wintertale.winter_boots": "Позволяют ходить по рыхлому снегу не проваливаясь",
-  "tooltip.wintertale.warm_armor_set": "Полный комплект: иммунитет к холоду и эффект «Согревание»",
+  "tooltip.wintertale.winter_boots": "Позволяют ходить по рыхлому снегу, не проваливаясь",
+  "tooltip.wintertale.warm_armor_set": "Полный комплект: пассивный эффект «Согревание» и регенерация на морозе",
+  "tooltip.wintertale.gift_box": "ПКМ: открыть новогодний подарок",
   "tooltip.wintertale.frost_sword": "Замедляет и подмораживает врагов при ударе",
   "tooltip.wintertale.frost_pickaxe": "Ускоренно добывает лёд и снег",
   "tooltip.wintertale.frost_staff.bolt": "ПКМ: выстрел ледяным зарядом",
@@ -55,7 +56,7 @@
   "advancements.wintertale.festive_feast.title": "Новогоднее застолье",
   "advancements.wintertale.festive_feast.description": "Приготовьте и попробуйте салат «Оливье»",
   "advancements.wintertale.warm_and_cozy.title": "В тепле и уюте",
-  "advancements.wintertale.warm_and_cozy.description": "Согрейтесь кружкой горячего какао",
+  "advancements.wintertale.warm_and_cozy.description": "Согрейтесь кружкой горячего какао или пряного ягодного пунша",
   "advancements.wintertale.winter_wardrobe.title": "Готов к морозам",
   "advancements.wintertale.winter_wardrobe.description": "Соберите полный комплект тёплой зимней одежды",
   "advancements.wintertale.frost_master.title": "Повелитель вьюги",

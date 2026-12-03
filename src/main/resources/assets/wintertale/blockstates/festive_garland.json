@@ -1,18 +1,34 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,waterlogged=false": {
       "model": "wintertale:block/festive_garland",
       "y": 0
     },
-    "facing=east": {
+    "facing=north,waterlogged=true": {
+      "model": "wintertale:block/festive_garland",
+      "y": 0
+    },
+    "facing=east,waterlogged=false": {
       "model": "wintertale:block/festive_garland",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,waterlogged=true": {
+      "model": "wintertale:block/festive_garland",
+      "y": 90
+    },
+    "facing=south,waterlogged=false": {
       "model": "wintertale:block/festive_garland",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,waterlogged=true": {
+      "model": "wintertale:block/festive_garland",
+      "y": 180
+    },
+    "facing=west,waterlogged=false": {
+      "model": "wintertale:block/festive_garland",
+      "y": 270
+    },
+    "facing=west,waterlogged=true": {
       "model": "wintertale:block/festive_garland",
       "y": 270
     }

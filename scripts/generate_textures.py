@@ -238,7 +238,7 @@ def generate_items() -> None:
             "..rGGyGyyGyGGr.r",
             "..rGGyyyyyyGGr.r",
             "..rGGGGGGGGGGrrr",
-            "..rGGGGGGGGGGrr.",
+            "..rGGGGGGGGGGr..",
             "..rdddddddddd...",
             "...rrrrrrrrrr...",
             "................",
@@ -919,34 +919,52 @@ def generate_armor_textures() -> None:
     felt = (154, 140, 130, 255)
     felt_dark = (104, 92, 84, 255)
 
-    # Layer 1: Helmet (0..32, 0..16), Boots (0..16, 16..32), Chestplate (16..56, 16..32)
+    # Layer 1 (64x32): Шлем, нагрудник (туловище + рукава), валенки — строго по UV HumanoidModel
     l1 = blank(64, 32)
-    # Helmet (Santa hat style)
-    fill_rect(l1, 0, 0, 32, 16, red)
-    fill_rect(l1, 0, 12, 32, 16, fur)
-    fill_rect(l1, 0, 11, 32, 12, fur_shadow)
-    fill_rect(l1, 8, 0, 16, 8, red_dark)
-    # Boots (Valenki)
-    fill_rect(l1, 0, 16, 16, 32, felt)
-    fill_rect(l1, 0, 20, 16, 23, fur)
-    fill_rect(l1, 0, 29, 16, 32, felt_dark)
-    # Chestplate body + arms
-    fill_rect(l1, 16, 16, 56, 32, red)
-    fill_rect(l1, 16, 28, 40, 32, fur)
-    fill_rect(l1, 40, 28, 56, 32, fur)
-    # Fur collar & vertical trim
-    fill_rect(l1, 22, 20, 26, 32, fur)
-    # Belt & gold buckle
-    fill_rect(l1, 16, 25, 40, 27, belt)
-    fill_rect(l1, 23, 25, 25, 27, gold)
+
+    # 1) Шлем / Новогодний колпак: верх (8..16, 0..8), бока выше глаз (0..32, 8..12), лицо (8..16, 12..16) ПРОЗРАЧНО
+    fill_rect(l1, 8, 0, 16, 8, red)
+    fill_rect(l1, 10, 2, 14, 6, red_dark)
+    fill_rect(l1, 0, 8, 32, 10, red)
+    fill_rect(l1, 0, 10, 32, 11, fur_shadow)
+    fill_rect(l1, 0, 11, 32, 12, fur)
+    # Задняя часть колпака спускается чуть ниже
+    fill_rect(l1, 24, 10, 32, 13, red_dark)
+    fill_rect(l1, 24, 12, 32, 13, fur)
+
+    # 2) Валенки (нижняя часть ноги y=25..32 + подошва 8..12, 16..20; верх ноги y=20..25 ПРОЗРАЧЕН, чтобы не скрывать штаны)
+    fill_rect(l1, 8, 16, 12, 20, felt_dark)   # подошва
+    fill_rect(l1, 0, 25, 16, 27, fur)         # меховая опушка валенок
+    fill_rect(l1, 0, 26, 16, 27, fur_shadow)
+    fill_rect(l1, 0, 27, 16, 30, felt)        # голенище
+    fill_rect(l1, 0, 30, 16, 32, felt_dark)   # низ валенок
+
+    # 3) Тёплая шуба: туловище (верх 20..28,16..20; стенки 16..40,20..32) + рукава (верх 44..48,16..20; стенки 40..56,20..29)
+    fill_rect(l1, 20, 16, 28, 20, fur)        # меховой ворот сверху
+    fill_rect(l1, 16, 20, 40, 32, red)        # туловище шубы
+    fill_rect(l1, 16, 30, 40, 32, fur)        # нижняя меховая кайма
+    fill_rect(l1, 16, 29, 40, 30, fur_shadow)
+    fill_rect(l1, 23, 20, 25, 32, fur)        # вертикальная меховая планка спереди
+    fill_rect(l1, 16, 26, 40, 28, belt)       # пояс
+    fill_rect(l1, 23, 26, 25, 28, gold)       # золотая пряжка
+
+    fill_rect(l1, 44, 16, 48, 20, red_dark)   # плечи рукавов
+    fill_rect(l1, 40, 20, 56, 29, red)        # рукава (кисти y=29..32 остаются открытыми)
+    fill_rect(l1, 40, 27, 56, 29, fur)        # меховые манжеты
+    fill_rect(l1, 40, 27, 56, 28, fur_shadow)
+
     write_png(TEX_ROOT / "models/armor/warm_fur_layer_1.png", 64, 32, l1)
 
-    # Layer 2: Leggings
+    # Layer 2 (64x32): Утеплённые штаны — только пояс (y=27..32 на туловище) и штанины (y=20..29)
     l2 = blank(64, 32)
-    fill_rect(l2, 0, 16, 40, 32, red_dark)
-    fill_rect(l2, 16, 16, 40, 22, belt)
-    fill_rect(l2, 0, 28, 16, 32, fur)
-    fill_rect(l2, 0, 27, 16, 28, fur_shadow)
+    # Пояс и таз (верх туловища y=16..27 полностью прозрачен)
+    fill_rect(l2, 16, 27, 40, 29, belt)
+    fill_rect(l2, 23, 27, 25, 29, gold)
+    fill_rect(l2, 16, 29, 40, 32, red_dark)
+    # Штанины (верх 4..8,16..20; стенки 0..16,20..29; ступни y=29..32 прозрачны для валенок)
+    fill_rect(l2, 4, 16, 8, 20, red_dark)
+    fill_rect(l2, 0, 20, 16, 29, red_dark)
+    fill_rect(l2, 0, 27, 16, 29, fur_shadow)
     write_png(TEX_ROOT / "models/armor/warm_fur_layer_2.png", 64, 32, l2)
 
 
@@ -959,10 +977,10 @@ def generate_entity_texture() -> None:
     eye_glow = (255, 255, 255, 255)
     eye_rim = (32, 92, 166, 255)
 
-    # Head UV (0..32, 0..16)
+    # Head UV (0..32, 0..16): верхняя грань (8..16, 0..8) покрыта снежным инеем
     fill_rect(px, 0, 0, 32, 16, ice_base)
-    fill_rect(px, 0, 0, 32, 3, snow_white)
-    # Face front (8..16, 8..16)
+    fill_rect(px, 8, 0, 16, 8, snow_white)
+    # Лицо (8..16, 8..16)
     fill_rect(px, 9, 10, 11, 12, eye_rim)
     fill_rect(px, 13, 10, 15, 12, eye_rim)
     px[10][10] = eye_glow
@@ -978,10 +996,10 @@ def generate_entity_texture() -> None:
         fill_rect(px, x, 16, x + 1, 22, snow_white)
         fill_rect(px, x, 22, x + 1, 28, ice_base)
 
-    # Torso UV (0..30, 28..47)
+    # Torso UV (0..30, 28..47): верхняя грань v=28..34, передняя/боковые стенки v=34..47
     fill_rect(px, 0, 28, 30, 47, ice_mid)
-    fill_rect(px, 0, 28, 30, 32, snow_white)
-    fill_rect(px, 0, 43, 30, 47, ice_deep)
+    fill_rect(px, 0, 34, 30, 37, snow_white)  # снежный воротник на груди и плечах
+    fill_rect(px, 0, 44, 30, 47, ice_deep)
 
     # Floating crystal tail UV (32..52, 28..37)
     fill_rect(px, 32, 28, 52, 37, ice_deep)

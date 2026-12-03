@@ -57,7 +57,7 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
                 "head",
                 CubeListBuilder.create()
                         .texOffs(0, 0)
-                        .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F)),
+                        .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, CubeDeformation.NONE),
                 PartPose.offset(0.0F, 2.0F, 0.0F)
         );
 
@@ -65,7 +65,7 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
                 "crown",
                 CubeListBuilder.create()
                         .texOffs(0, 16)
-                        .addBox(-4.5F, -10.5F, -4.5F, 9.0F, 3.0F, 9.0F, new CubeDeformation(0.0F)),
+                        .addBox(-4.5F, -10.5F, -4.5F, 9.0F, 3.0F, 9.0F, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
@@ -73,9 +73,9 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
                 "torso",
                 CubeListBuilder.create()
                         .texOffs(0, 28)
-                        .addBox(-4.5F, 0.0F, -3.0F, 9.0F, 13.0F, 6.0F, new CubeDeformation(0.0F))
+                        .addBox(-4.5F, 0.0F, -3.0F, 9.0F, 13.0F, 6.0F, CubeDeformation.NONE)
                         .texOffs(32, 28)
-                        .addBox(-3.0F, 13.0F, -2.0F, 6.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)),
+                        .addBox(-3.0F, 13.0F, -2.0F, 6.0F, 5.0F, 4.0F, CubeDeformation.NONE),
                 PartPose.offset(0.0F, 2.0F, 0.0F)
         );
 
@@ -83,7 +83,7 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
                 "left_arm",
                 CubeListBuilder.create()
                         .texOffs(36, 0)
-                        .addBox(0.0F, -1.0F, -1.5F, 3.0F, 11.0F, 3.0F, new CubeDeformation(0.0F)),
+                        .addBox(0.0F, -1.0F, -1.5F, 3.0F, 11.0F, 3.0F, CubeDeformation.NONE),
                 PartPose.offset(4.5F, 3.5F, 0.0F)
         );
 
@@ -92,7 +92,7 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
                 CubeListBuilder.create()
                         .texOffs(36, 0)
                         .mirror()
-                        .addBox(-3.0F, -1.0F, -1.5F, 3.0F, 11.0F, 3.0F, new CubeDeformation(0.0F)),
+                        .addBox(-3.0F, -1.0F, -1.5F, 3.0F, 11.0F, 3.0F, CubeDeformation.NONE),
                 PartPose.offset(-4.5F, 3.5F, 0.0F)
         );
 
@@ -101,14 +101,14 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
 
     @Override
     public void setupAnim(FrostSpiritEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        float hover = Mth.sin(ageInTicks * 0.12F) * 1.4F;
-        this.root.y = hover;
+        this.root.y = Mth.sin(ageInTicks * 0.12F) * 1.4F;
         this.head.yRot = netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot = headPitch * Mth.DEG_TO_RAD;
         this.crown.y = Mth.cos(ageInTicks * 0.18F) * 0.6F;
 
-        this.leftArm.xRot = -0.35F + Mth.cos(ageInTicks * 0.15F) * 0.25F;
-        this.rightArm.xRot = -0.35F - Mth.cos(ageInTicks * 0.15F) * 0.25F;
+        float armSwing = Mth.cos(ageInTicks * 0.15F) * 0.25F;
+        this.leftArm.xRot = -0.35F + armSwing;
+        this.rightArm.xRot = -0.35F - armSwing;
         this.leftArm.zRot = -0.15F;
         this.rightArm.zRot = 0.15F;
         this.torso.yRot = Mth.sin(ageInTicks * 0.08F) * 0.06F;

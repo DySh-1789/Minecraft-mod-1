@@ -9,15 +9,18 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -27,15 +30,22 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumSet;
+
 /**
- * Ледяной страж: парящий дух зимы, охраняющий Ледяные святилища и метающий ледяные заряды.
+ * Ледяной страж: парящий дух зимы, охраняющий Ледяные святилища,
+ * метающий ледяные заряды и атакующий в ближнем бою при сближении.
  */
 public class FrostSpiritEntity extends Monster implements RangedAttackMob {
     public FrostSpiritEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 10;
+        this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 16.0F);
+        this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -61,7 +71,8 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.1D, 35, 16.0F));
+        this.goalSelector.addGoal(2, new FrostCombatGoal(this));
+        this.goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1.0D));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.9D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -104,6 +115,14 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
     }
 
     @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        if (effect.getEffect() == MobEffects.MOVEMENT_SLOWDOWN) {
+            return false;
+        }
+        return super.canBeAffected(effect);
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.is(DamageTypeTags.IS_FREEZING)) {
             return false;
@@ -137,5 +156,83 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.GLASS_BREAK;
+    }
+
+    /**
+     * Комбинированный ИИ боя: на средней дистанции стреляет ледяными зарядами со стрейфом,
+     * а вплотную наносит морозный удар ближнего боя.
+     */
+    private static class FrostCombatGoal extends Goal {
+        private final FrostSpiritEntity spirit;
+        private int attackCooldown;
+        private int strafeTime;
+        private boolean strafeClockwise;
+
+        FrostCombatGoal(FrostSpiritEntity spirit) {
+            this.spirit = spirit;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity target = this.spirit.getTarget();
+            return target != null && target.isAlive();
+        }
+
+        @Override
+        public void stop() {
+            this.attackCooldown = 0;
+            this.strafeTime = 0;
+            this.spirit.getMoveControl().strafe(0.0F, 0.0F);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = this.spirit.getTarget();
+            if (target == null) {
+                return;
+            }
+            double distSq = this.spirit.distanceToSqr(target);
+            boolean canSee = this.spirit.getSensing().hasLineOfSight(target);
+            this.spirit.getLookControl().setLookAt(target, 30.0F, 30.0F);
+
+            if (this.attackCooldown > 0) {
+                this.attackCooldown--;
+            }
+
+            if (distSq <= 6.25D && canSee) {
+                // Ближний бой — используем ATTACK_DAMAGE и слегка отступаем
+                this.spirit.getNavigation().stop();
+                this.spirit.getMoveControl().strafe(-0.4F, this.strafeClockwise ? 0.35F : -0.35F);
+                if (this.attackCooldown <= 0) {
+                    if (this.spirit.doHurtTarget(target)) {
+                        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                    }
+                    this.attackCooldown = 24;
+                }
+            } else if (distSq <= 256.0D && canSee) {
+                // Средняя дистанция — стрейф и стрельба ледяными зарядами
+                this.spirit.getNavigation().stop();
+                if (++this.strafeTime >= 25) {
+                    if (this.spirit.getRandom().nextFloat() < 0.4F) {
+                        this.strafeClockwise = !this.strafeClockwise;
+                    }
+                    this.strafeTime = 0;
+                }
+                float forward = distSq < 49.0D ? -0.35F : (distSq > 144.0D ? 0.45F : 0.0F);
+                this.spirit.getMoveControl().strafe(forward, this.strafeClockwise ? 0.5F : -0.5F);
+                if (this.attackCooldown <= 0) {
+                    this.spirit.performRangedAttack(target, 1.0F);
+                    this.attackCooldown = 35;
+                }
+            } else {
+                this.spirit.getNavigation().moveTo(target, 1.1D);
+            }
+        }
     }
 }

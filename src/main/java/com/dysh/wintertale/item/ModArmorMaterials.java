@@ -7,6 +7,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraftforge.common.util.Lazy;
 
 import java.util.EnumMap;
 import java.util.function.Supplier;
@@ -39,7 +40,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
     private final Supplier<SoundEvent> equipSound;
     private final float toughness;
     private final float knockbackResistance;
-    private final Supplier<Ingredient> repairIngredient;
+    private final Lazy<Ingredient> repairIngredient;
 
     ModArmorMaterials(
             String name,
@@ -58,7 +59,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
         this.equipSound = equipSound;
         this.toughness = toughness;
         this.knockbackResistance = knockbackResistance;
-        this.repairIngredient = repairIngredient;
+        this.repairIngredient = Lazy.concurrentOf(repairIngredient);
     }
 
     private static EnumMap<ArmorItem.Type, Integer> createProtectionMap(int boots, int leggings, int chestplate, int helmet) {

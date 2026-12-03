@@ -43,7 +43,7 @@
 ./gradlew test build
 ```
 
-Готовый файл мода появится в `build/libs/wintertale-1.0.0.jar`.
+Готовый файл мода появится в `build/libs/wintertale-<версия>.jar`.
 
 ### Регенерация ассетов (при правках)
 ```bash
@@ -53,7 +53,7 @@ python3 scripts/generate_data.py
 
 ## Установка в игру
 1. Установите **Minecraft 1.20.1** и **Forge 47.2.0+** (рекомендуется `47.3.0`).
-2. Скопируйте `wintertale-1.0.0.jar` в папку `.minecraft/mods/`.
+2. Скопируйте `wintertale-<версия>.jar` в папку `.minecraft/mods/`.
 3. Для быстрого осмотра структур используйте в игре:
    - `/locate structure wintertale:santa_cabin`
    - `/locate structure wintertale:frost_shrine`

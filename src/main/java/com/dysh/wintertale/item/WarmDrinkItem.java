@@ -5,6 +5,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +16,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 /**
- * Горячий зимний напиток: пьётся из кружки, снимает обморожение и замедление, возвращает пустую кружку.
+ * Горячий зимний напиток: пьётся из кружки, снимает обморожение и обычное замедление, возвращает пустую кружку.
  */
 public class WarmDrinkItem extends Item {
     public WarmDrinkItem(Properties properties) {
@@ -24,19 +25,26 @@ public class WarmDrinkItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        // super.finishUsingItem вызывает entity.eat(...), который уже начисляет статистику
-        // и срабатывает CriteriaTriggers.CONSUME_ITEM до уменьшения стека.
         ItemStack result = super.finishUsingItem(stack, level, entity);
         if (!level.isClientSide()) {
-            entity.setTicksFrozen(0);
-            entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            if (entity.getTicksFrozen() > 0) {
+                entity.setTicksFrozen(0);
+            }
+            MobEffectInstance slowness = entity.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            if (slowness != null && slowness.getAmplifier() <= 2) {
+                entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            }
         }
 
-        if (entity instanceof Player player && !player.getAbilities().instabuild) {
-            ItemStack emptyMug = new ItemStack(ModItems.FESTIVE_MUG.get());
-            if (result.isEmpty()) {
-                return emptyMug;
-            }
+        if (entity instanceof Player player && player.getAbilities().instabuild) {
+            return result;
+        }
+
+        ItemStack emptyMug = new ItemStack(ModItems.FESTIVE_MUG.get());
+        if (result.isEmpty()) {
+            return emptyMug;
+        }
+        if (entity instanceof Player player && !level.isClientSide()) {
             if (!player.getInventory().add(emptyMug)) {
                 player.drop(emptyMug, false);
             }

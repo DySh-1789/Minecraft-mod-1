@@ -26,20 +26,22 @@ public class FrostSwordItem extends SwordItem {
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
-        if (target.canFreeze()) {
-            target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 80, target.getTicksFrozen() + 100));
-        }
-        if (target.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(
-                    ParticleTypes.SNOWFLAKE,
-                    target.getX(),
-                    target.getY() + target.getBbHeight() * 0.5D,
-                    target.getZ(),
-                    10,
-                    0.35D, 0.35D, 0.35D,
-                    0.04D
-            );
+        if (!target.level().isClientSide() && target.isAlive()) {
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            if (target.canFreeze()) {
+                target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 80, target.getTicksFrozen() + 100));
+            }
+            if (target.level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(
+                        ParticleTypes.SNOWFLAKE,
+                        target.getX(),
+                        target.getY() + target.getBbHeight() * 0.5D,
+                        target.getZ(),
+                        10,
+                        0.35D, 0.35D, 0.35D,
+                        0.04D
+                );
+            }
         }
         return super.hurtEnemy(stack, target, attacker);
     }

@@ -22,7 +22,8 @@ public class WarmthEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
-        if (entity.getTicksFrozen() > 0) {
+        // Сбрасываем обморожение раз в 4 тика — экономит обращения к SynchedEntityData без заметной задержки
+        if (entity.tickCount % 4 == 0 && entity.getTicksFrozen() > 0) {
             entity.setTicksFrozen(0);
         }
 
@@ -31,8 +32,7 @@ public class WarmthEffect extends MobEffect {
             return;
         }
 
-        // Частицы отправляются с сервера (т.к. applyEffectTick вызывается только на сервере)
-        // и только для видимого эффекта (напитки), не спамя при пассивном эффекте брони.
+        // Частицы отправляются с сервера для видимого эффекта (напитки), не спамя при пассивном эффекте брони
         if (entity.tickCount % 16 == 0) {
             MobEffectInstance instance = entity.getEffect(this);
             if (instance != null && instance.isVisible()) {

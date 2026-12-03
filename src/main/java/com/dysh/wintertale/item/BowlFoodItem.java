@@ -18,11 +18,14 @@ public class BowlFoodItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
-        if (entity instanceof Player player && !player.getAbilities().instabuild) {
-            ItemStack bowl = new ItemStack(Items.BOWL);
-            if (result.isEmpty()) {
-                return bowl;
-            }
+        if (entity instanceof Player player && player.getAbilities().instabuild) {
+            return result;
+        }
+        ItemStack bowl = new ItemStack(Items.BOWL);
+        if (result.isEmpty()) {
+            return bowl;
+        }
+        if (entity instanceof Player player && !level.isClientSide()) {
             if (!player.getInventory().add(bowl)) {
                 player.drop(bowl, false);
             }

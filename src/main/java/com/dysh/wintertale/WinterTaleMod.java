@@ -8,11 +8,13 @@ import com.dysh.wintertale.registry.ModEntities;
 import com.dysh.wintertale.registry.ModItems;
 import com.dysh.wintertale.worldgen.structure.ModStructures;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,10 +35,20 @@ public class WinterTaleMod {
         ModStructures.STRUCTURE_PIECES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
+        modEventBus.addListener(this::onCommonSetup);
         modEventBus.addListener(this::registerEntityAttributes);
         modEventBus.addListener(this::registerSpawnPlacements);
 
         LOGGER.info("Зимняя Сказка ({}) инициализирована!", MOD_ID);
+    }
+
+    private void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            ComposterBlock.COMPOSTABLES.put(ModBlocks.FESTIVE_SPRUCE_LEAVES.get().asItem(), 0.3F);
+            ComposterBlock.COMPOSTABLES.put(ModBlocks.FESTIVE_SPRUCE_SAPLING.get().asItem(), 0.3F);
+            ComposterBlock.COMPOSTABLES.put(ModItems.TANGERINE.get(), 0.65F);
+            ComposterBlock.COMPOSTABLES.put(ModItems.GINGERBREAD_COOKIE.get(), 0.85F);
+        });
     }
 
     private void registerEntityAttributes(EntityAttributeCreationEvent event) {

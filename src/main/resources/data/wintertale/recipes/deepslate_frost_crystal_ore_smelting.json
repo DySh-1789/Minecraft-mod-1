@@ -1,5 +1,7 @@
 {
   "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "frost_crystal",
   "ingredient": {
     "item": "wintertale:deepslate_frost_crystal_ore"
   },

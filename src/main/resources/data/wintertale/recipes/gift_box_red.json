@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "building",
   "pattern": [
     "PPP",
     "WCW",
@@ -19,5 +20,6 @@
   "result": {
     "item": "wintertale:gift_box_red",
     "count": 1
-  }
+  },
+  "group": "gift_box"
 }

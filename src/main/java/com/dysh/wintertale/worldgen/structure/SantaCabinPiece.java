@@ -13,6 +13,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,8 +24,8 @@ import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
 
 /**
  * Программная генерация уютного Домика Деда Мороза:
- * сруб из ели, герметичная заснеженная крыша, камин, гирлянды,
- * наряженная ёлка со звездой, подарки и праздничный сундук.
+ * сруб из ели, герметичная заснеженная крыша, камин с полым дымоходом,
+ * гирлянды, наряженная ёлка со звездой, подарки и праздничный сундук.
  */
 public class SantaCabinPiece extends ScatteredFeaturePiece {
     public static final int WIDTH = 11;
@@ -60,58 +61,71 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
         BlockState planks = Blocks.SPRUCE_PLANKS.defaultBlockState();
         BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
         BlockState bricks = Blocks.BRICKS.defaultBlockState();
-        BlockState glass = Blocks.GLASS_PANE.defaultBlockState();
+        BlockState frontGlass = Blocks.GLASS_PANE.defaultBlockState()
+                .setValue(IronBarsBlock.EAST, true)
+                .setValue(IronBarsBlock.WEST, true);
+        BlockState sideGlass = Blocks.GLASS_PANE.defaultBlockState()
+                .setValue(IronBarsBlock.NORTH, true)
+                .setValue(IronBarsBlock.SOUTH, true);
         BlockState air = Blocks.AIR.defaultBlockState();
         BlockState snowLayer = Blocks.SNOW.defaultBlockState();
         BlockState redCarpet = Blocks.RED_CARPET.defaultBlockState();
         BlockState festiveLeaves = ModBlocks.FESTIVE_SPRUCE_LEAVES.get().defaultBlockState()
                 .setValue(LeavesBlock.PERSISTENT, true);
 
-        // Фундамент до земли
+        // Фундамент ниже уровня пола (y = -1 и вниз до твёрдой земли)
         for (int x = 1; x <= 9; x++) {
             for (int z = 1; z <= 9; z++) {
-                this.fillColumnDown(level, cobble, x, 0, z, box);
+                this.fillColumnDown(level, cobble, x, -1, z, box);
             }
         }
+        // Фундамент под выносом дымохода (z = 10)
+        for (int x = 4; x <= 6; x++) {
+            this.fillColumnDown(level, cobble, x, -1, 10, box);
+        }
 
-        // Очищаем внутренний объём и площадку перед входом
-        this.generateBox(level, box, 1, 1, 1, 9, 8, 9, air, air, false);
+        // Пол (y = 0): каменная окантовка по периметру и еловые доски внутри
+        this.generateBox(level, box, 1, 0, 1, 9, 0, 9, cobble, cobble, false);
+        this.generateBox(level, box, 2, 0, 2, 8, 0, 8, planks, planks, false);
+
+        // Расчищаем внутренний объём и площадку перед входом
+        this.generateBox(level, box, 2, 1, 2, 8, 8, 8, air, air, false);
         this.generateBox(level, box, 4, 1, 0, 6, 3, 0, air, air, false);
 
-        // Пол из еловых досок и каменная окантовка
-        this.generateBox(level, box, 1, 0, 1, 9, 0, 9, cobble, planks, false);
+        // Четыре вертикальные стены (y = 1..4) — интерьер y = 1..4 остаётся открытым до конька
+        this.generateBox(level, box, 1, 1, 1, 9, 4, 1, planks, planks, false);
+        this.generateBox(level, box, 1, 1, 9, 9, 4, 9, planks, planks, false);
+        this.generateBox(level, box, 1, 1, 2, 1, 4, 8, planks, planks, false);
+        this.generateBox(level, box, 9, 1, 2, 9, 4, 8, planks, planks, false);
 
-        // Стены (y = 1..4)
-        this.generateBox(level, box, 1, 1, 1, 9, 4, 9, planks, air, false);
-
-        // Угловые брёвна
-        for (int y = 1; y <= 5; y++) {
+        // Угловые брёвна (y = 1..4)
+        for (int y = 1; y <= 4; y++) {
             this.placeBlock(level, log, 1, y, 1, box);
             this.placeBlock(level, log, 9, y, 1, box);
             this.placeBlock(level, log, 1, y, 9, box);
             this.placeBlock(level, log, 9, y, 9, box);
         }
 
-        // Окна сбоку и спереди
+        // Окна с корректными соединениями стеклянных панелей
         for (int y = 2; y <= 3; y++) {
-            this.placeBlock(level, glass, 3, y, 1, box);
-            this.placeBlock(level, glass, 7, y, 1, box);
-            this.placeBlock(level, glass, 1, y, 4, box);
-            this.placeBlock(level, glass, 1, y, 6, box);
-            this.placeBlock(level, glass, 9, y, 4, box);
-            this.placeBlock(level, glass, 9, y, 6, box);
+            this.placeBlock(level, frontGlass, 3, y, 1, box);
+            this.placeBlock(level, frontGlass, 7, y, 1, box);
+            this.placeBlock(level, sideGlass, 1, y, 4, box);
+            this.placeBlock(level, sideGlass, 1, y, 6, box);
+            this.placeBlock(level, sideGlass, 9, y, 4, box);
+            this.placeBlock(level, sideGlass, 9, y, 6, box);
         }
 
         // Входная дверь (z = 1, x = 5) + порог
-        BlockState doorBase = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
+        BlockState doorBase = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
         this.placeBlock(level, doorBase.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), 5, 1, 1, box);
         this.placeBlock(level, doorBase.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 5, 2, 1, box);
         this.placeBlock(level, planks, 5, 0, 0, box);
         this.fillColumnDown(level, cobble, 5, -1, 0, box);
 
-        // Гирлянды на фасаде
+        // Гирлянды на фасаде (FACING=SOUTH прижимает модель к стене z=1 во всех 4 поворотах)
         BlockState frontGarland = ModBlocks.FESTIVE_GARLAND.get().defaultBlockState()
-                .setValue(FestiveGarlandBlock.FACING, Direction.NORTH);
+                .setValue(FestiveGarlandBlock.FACING, Direction.SOUTH);
         this.placeBlock(level, frontGarland, 3, 4, 0, box);
         this.placeBlock(level, frontGarland, 5, 4, 0, box);
         this.placeBlock(level, frontGarland, 7, 4, 0, box);
@@ -139,24 +153,35 @@ public class SantaCabinPiece extends ScatteredFeaturePiece {
             this.placeBlock(level, snowLayer, 5, 10, z, box);
         }
 
-        // Камин у задней стены (x = 4..6, z = 8..9) с кирпичным основанием и дымоходом
-        this.placeBlock(level, bricks, 5, 0, 8, box);
-        for (int y = 1; y <= 4; y++) {
-            this.placeBlock(level, bricks, 4, y, 8, box);
-            this.placeBlock(level, bricks, 6, y, 8, box);
-            this.placeBlock(level, bricks, 5, y, 9, box);
+        // Камин в нише задней стены (x = 5, z = 9) с полым кирпичным дымоходом до верха (y = 10)
+        this.placeBlock(level, bricks, 5, 0, 9, box);
+        this.placeBlock(level, bricks, 4, 0, 10, box);
+        this.placeBlock(level, bricks, 5, 0, 10, box);
+        this.placeBlock(level, bricks, 6, 0, 10, box);
+        this.placeBlock(level, Blocks.CAMPFIRE.defaultBlockState(), 5, 1, 9, box);
+        for (int y = 2; y <= 10; y++) {
+            this.placeBlock(level, air, 5, y, 9, box);
         }
-        this.placeBlock(level, bricks, 5, 3, 8, box);
-        this.placeBlock(level, bricks, 5, 4, 8, box);
-        this.placeBlock(level, Blocks.CAMPFIRE.defaultBlockState(), 5, 1, 8, box);
-        for (int y = 5; y <= 10; y++) {
-            this.placeBlock(level, bricks, 5, y, 8, box);
+        for (int y = 1; y <= 10; y++) {
+            this.placeBlock(level, bricks, 5, y, 10, box);
+            if (y <= 4 || y >= 8) {
+                this.placeBlock(level, bricks, 4, y, 9, box);
+                this.placeBlock(level, bricks, 6, y, 9, box);
+            }
+            if (y >= 3) {
+                this.placeBlock(level, bricks, 5, y, 8, box);
+            }
+        }
+        // Боковые кирпичные стенки дымохода в зоне крыши (y = 5..7)
+        for (int y = 5; y <= 7; y++) {
+            this.placeBlock(level, bricks, 4, y, 9, box);
+            this.placeBlock(level, bricks, 6, y, 9, box);
         }
 
-        // Красный ковёр в центре комнаты (x = 5..6, z = 3..6 — не пересекается с ёлкой)
+        // Красный ковёр в центре комнаты
         this.generateBox(level, box, 5, 1, 3, 6, 1, 6, redCarpet, redCarpet, false);
 
-        // Наряженная новогодняя ёлка (центр x = 3, z = 6 — без пересечения со стенами и камином)
+        // Наряженная новогодняя ёлка (центр x = 3, z = 6)
         this.placeBlock(level, log, 3, 1, 6, box);
         this.placeBlock(level, log, 3, 2, 6, box);
         this.placeBlock(level, log, 3, 3, 6, box);

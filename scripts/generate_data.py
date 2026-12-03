@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
 Генератор всех JSON-ресурсов (assets и data) для мода «Зимняя Сказка» (wintertale)
-и автоматический валидатор перекрёстных ссылок (модели -> текстуры, blockstates -> модели, переводы -> ru_ru.json).
+и автоматический валидатор перекрёстных ссылок.
 """
 
 import json
+import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -12,6 +13,7 @@ RES = ROOT / "src" / "main" / "resources"
 ASSETS = RES / "assets" / "wintertale"
 DATA = RES / "data" / "wintertale"
 MC_DATA = RES / "data" / "minecraft"
+FORGE_DATA = RES / "data" / "forge"
 
 
 def write_json(path: Path, payload: dict) -> None:
@@ -25,7 +27,7 @@ def generate_blockstates_and_models() -> None:
         ("frost_crystal_ore", None),
         ("deepslate_frost_crystal_ore", None),
         ("frost_crystal_block", None),
-        ("festive_spruce_leaves", "cutout"),
+        ("festive_spruce_leaves", "cutout_mipped"),
     ]
     for name, render_type in simple_cubes:
         write_json(
@@ -86,18 +88,15 @@ def generate_blockstates_and_models() -> None:
         },
     )
 
-    # Новогодняя гирлянда (настенная плоскость с поворотом по facing)
-    write_json(
-        ASSETS / "blockstates/festive_garland.json",
-        {
-            "variants": {
-                "facing=north": {"model": "wintertale:block/festive_garland", "y": 0},
-                "facing=east": {"model": "wintertale:block/festive_garland", "y": 90},
-                "facing=south": {"model": "wintertale:block/festive_garland", "y": 180},
-                "facing=west": {"model": "wintertale:block/festive_garland", "y": 270},
+    # Новогодняя гирлянда (поддержка facing + waterlogged=true/false)
+    garland_variants = {}
+    for facing, rot_y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for wl in ("false", "true"):
+            garland_variants[f"facing={facing},waterlogged={wl}"] = {
+                "model": "wintertale:block/festive_garland",
+                "y": rot_y,
             }
-        },
-    )
+    write_json(ASSETS / "blockstates/festive_garland.json", {"variants": garland_variants})
     write_json(
         ASSETS / "models/block/festive_garland.json",
         {
@@ -128,7 +127,7 @@ def generate_blockstates_and_models() -> None:
         },
     )
 
-    # Подарочные коробки (компактный куб 12x12x12)
+    # Подарочные коробки (компактный куб 12x12x12 с полными UV [0, 0, 16, 16] без обрезки крышки)
     for color in ("red", "blue", "gold"):
         name = f"gift_box_{color}"
         write_json(
@@ -149,12 +148,12 @@ def generate_blockstates_and_models() -> None:
                         "from": [2, 0, 2],
                         "to": [14, 12, 14],
                         "faces": {
-                            "down": {"texture": "#side", "cullface": "down"},
-                            "up": {"texture": "#top"},
-                            "north": {"texture": "#side"},
-                            "south": {"texture": "#side"},
-                            "west": {"texture": "#side"},
-                            "east": {"texture": "#side"},
+                            "down": {"uv": [0, 0, 16, 16], "texture": "#top", "cullface": "down"},
+                            "up": {"uv": [0, 0, 16, 16], "texture": "#top"},
+                            "north": {"uv": [0, 0, 16, 16], "texture": "#side"},
+                            "south": {"uv": [0, 0, 16, 16], "texture": "#side"},
+                            "west": {"uv": [0, 0, 16, 16], "texture": "#side"},
+                            "east": {"uv": [0, 0, 16, 16], "texture": "#side"},
                         },
                     }
                 ],
@@ -215,39 +214,85 @@ def generate_blockstates_and_models() -> None:
 
 
 def generate_recipes() -> None:
-    def shaped(name: str, pattern: list[str], key: dict, result: str, count: int = 1) -> None:
+    def write_recipe_unlock(name: str, unlock_item: str) -> None:
         write_json(
-            DATA / f"recipes/{name}.json",
+            DATA / f"advancements/recipes/{name}.json",
             {
-                "type": "minecraft:crafting_shaped",
-                "pattern": pattern,
-                "key": key,
-                "result": {"item": result, "count": count},
+                "parent": "minecraft:recipes/root",
+                "criteria": {
+                    "has_ingredient": {
+                        "trigger": "minecraft:inventory_changed",
+                        "conditions": {"items": [{"items": [unlock_item]}]},
+                    },
+                    "has_the_recipe": {
+                        "trigger": "minecraft:recipe_unlocked",
+                        "conditions": {"recipe": f"wintertale:{name}"},
+                    },
+                },
+                "requirements": [["has_ingredient", "has_the_recipe"]],
+                "rewards": {"recipes": [f"wintertale:{name}"]},
             },
         )
 
-    def shapeless(name: str, ingredients: list[dict], result: str, count: int = 1) -> None:
-        write_json(
-            DATA / f"recipes/{name}.json",
-            {
-                "type": "minecraft:crafting_shapeless",
-                "ingredients": ingredients,
-                "result": {"item": result, "count": count},
-            },
-        )
+    def shaped(
+        name: str,
+        category: str,
+        pattern: list[str],
+        key: dict,
+        result: str,
+        unlock_item: str,
+        count: int = 1,
+        group: str | None = None,
+    ) -> None:
+        payload: dict = {
+            "type": "minecraft:crafting_shaped",
+            "category": category,
+            "pattern": pattern,
+            "key": key,
+            "result": {"item": result, "count": count},
+        }
+        if group:
+            payload["group"] = group
+        write_json(DATA / f"recipes/{name}.json", payload)
+        write_recipe_unlock(name, unlock_item)
+
+    def shapeless(
+        name: str,
+        category: str,
+        ingredients: list[dict],
+        result: str,
+        unlock_item: str,
+        count: int = 1,
+        group: str | None = None,
+    ) -> None:
+        payload: dict = {
+            "type": "minecraft:crafting_shapeless",
+            "category": category,
+            "ingredients": ingredients,
+            "result": {"item": result, "count": count},
+        }
+        if group:
+            payload["group"] = group
+        write_json(DATA / f"recipes/{name}.json", payload)
+        write_recipe_unlock(name, unlock_item)
 
     # Блок морозного кристалла <-> кристаллы
     shaped(
         "frost_crystal_block",
+        "building",
         ["CCC", "CCC", "CCC"],
         {"C": {"item": "wintertale:frost_crystal"}},
         "wintertale:frost_crystal_block",
+        "wintertale:frost_crystal",
     )
     shapeless(
         "frost_crystal_from_block",
+        "misc",
         [{"item": "wintertale:frost_crystal_block"}],
         "wintertale:frost_crystal",
+        "wintertale:frost_crystal_block",
         9,
+        group="frost_crystal",
     )
 
     # Плавка руд
@@ -256,26 +301,33 @@ def generate_recipes() -> None:
             DATA / f"recipes/{ore}_smelting.json",
             {
                 "type": "minecraft:smelting",
+                "category": "misc",
+                "group": "frost_crystal",
                 "ingredient": {"item": f"wintertale:{ore}"},
                 "result": "wintertale:frost_crystal",
                 "experience": 0.7,
                 "cookingtime": 200,
             },
         )
+        write_recipe_unlock(f"{ore}_smelting", f"wintertale:{ore}")
         write_json(
             DATA / f"recipes/{ore}_blasting.json",
             {
                 "type": "minecraft:blasting",
+                "category": "misc",
+                "group": "frost_crystal",
                 "ingredient": {"item": f"wintertale:{ore}"},
                 "result": "wintertale:frost_crystal",
                 "experience": 0.7,
                 "cookingtime": 100,
             },
         )
+        write_recipe_unlock(f"{ore}_blasting", f"wintertale:{ore}")
 
     # Еда и напитки
     shaped(
         "gingerbread_cookie",
+        "misc",
         [" W ", "SCS", " W "],
         {
             "W": {"item": "minecraft:wheat"},
@@ -283,10 +335,12 @@ def generate_recipes() -> None:
             "C": {"item": "minecraft:cocoa_beans"},
         },
         "wintertale:gingerbread_cookie",
+        "minecraft:cocoa_beans",
         4,
     )
     shapeless(
         "olivier_salad",
+        "misc",
         [
             {"item": "minecraft:bowl"},
             {"item": "minecraft:baked_potato"},
@@ -295,17 +349,21 @@ def generate_recipes() -> None:
             {"item": "minecraft:cooked_chicken"},
         ],
         "wintertale:olivier_salad",
+        "minecraft:baked_potato",
         1,
     )
     shaped(
         "festive_mug",
+        "misc",
         ["B B", "BRB", "BBB"],
         {"B": {"item": "minecraft:brick"}, "R": {"item": "minecraft:red_dye"}},
         "wintertale:festive_mug",
+        "minecraft:brick",
         2,
     )
     shapeless(
         "hot_cocoa",
+        "misc",
         [
             {"item": "wintertale:festive_mug"},
             {"item": "minecraft:cocoa_beans"},
@@ -313,10 +371,12 @@ def generate_recipes() -> None:
             {"item": "minecraft:milk_bucket"},
         ],
         "wintertale:hot_cocoa",
+        "wintertale:festive_mug",
         1,
     )
     shapeless(
         "spiced_berry_punch",
+        "misc",
         [
             {"item": "wintertale:festive_mug"},
             {"item": "minecraft:sweet_berries"},
@@ -324,12 +384,14 @@ def generate_recipes() -> None:
             {"item": "minecraft:sugar"},
         ],
         "wintertale:spiced_berry_punch",
+        "wintertale:tangerine",
         1,
     )
 
     # Декор и подарки
     shaped(
         "festive_garland",
+        "building",
         ["SGS", "RBY"],
         {
             "S": {"item": "minecraft:string"},
@@ -339,22 +401,27 @@ def generate_recipes() -> None:
             "Y": {"item": "minecraft:yellow_dye"},
         },
         "wintertale:festive_garland",
+        "minecraft:glowstone_dust",
         4,
     )
     shaped(
         "festive_star",
+        "building",
         [" G ", "GCG", " G "],
         {"G": {"item": "minecraft:gold_ingot"}, "C": {"item": "minecraft:glowstone_dust"}},
         "wintertale:festive_star",
+        "minecraft:glowstone_dust",
         1,
     )
     shapeless(
         "festive_spruce_sapling",
+        "misc",
         [
             {"item": "minecraft:spruce_sapling"},
             {"item": "wintertale:festive_garland"},
         ],
         "wintertale:festive_spruce_sapling",
+        "wintertale:festive_garland",
         1,
     )
     for color, wool in (
@@ -363,6 +430,7 @@ def generate_recipes() -> None:
     ):
         shaped(
             f"gift_box_{color}",
+            "building",
             ["PPP", "WCW", "WWW"],
             {
                 "P": {"item": "minecraft:paper"},
@@ -370,10 +438,13 @@ def generate_recipes() -> None:
                 "C": {"item": "minecraft:chest"},
             },
             f"wintertale:gift_box_{color}",
+            "minecraft:paper",
             1,
+            group="gift_box",
         )
     shaped(
         "gift_box_gold",
+        "building",
         ["GPG", "PBP", "GPG"],
         {
             "G": {"item": "minecraft:gold_ingot"},
@@ -381,18 +452,23 @@ def generate_recipes() -> None:
             "B": {"item": "wintertale:frost_crystal_block"},
         },
         "wintertale:gift_box_gold",
+        "wintertale:frost_crystal_block",
         1,
+        group="gift_box",
     )
 
     # Тёплая зимняя одежда
     shaped(
         "winter_hat",
+        "equipment",
         ["RRR", "W W"],
         {"R": {"item": "minecraft:red_wool"}, "W": {"item": "minecraft:white_wool"}},
         "wintertale:winter_hat",
+        "minecraft:red_wool",
     )
     shaped(
         "winter_coat",
+        "equipment",
         ["W W", "RLR", "RRR"],
         {
             "R": {"item": "minecraft:red_wool"},
@@ -400,9 +476,11 @@ def generate_recipes() -> None:
             "L": {"item": "minecraft:leather"},
         },
         "wintertale:winter_coat",
+        "minecraft:red_wool",
     )
     shaped(
         "winter_leggings",
+        "equipment",
         ["RLR", "R R", "W W"],
         {
             "R": {"item": "minecraft:red_wool"},
@@ -410,41 +488,53 @@ def generate_recipes() -> None:
             "L": {"item": "minecraft:leather"},
         },
         "wintertale:winter_leggings",
+        "minecraft:red_wool",
     )
     shaped(
         "winter_boots",
+        "equipment",
         ["W W", "L L"],
         {"W": {"item": "minecraft:white_wool"}, "L": {"item": "minecraft:leather"}},
         "wintertale:winter_boots",
+        "minecraft:white_wool",
     )
 
     # Ледяное снаряжение и Посох Мороза
     shaped(
         "frost_sword",
+        "equipment",
         ["C", "C", "S"],
         {"C": {"item": "wintertale:frost_crystal"}, "S": {"item": "minecraft:stick"}},
         "wintertale:frost_sword",
+        "wintertale:frost_crystal",
     )
     shaped(
         "frost_pickaxe",
+        "equipment",
         ["CCC", " S ", " S "],
         {"C": {"item": "wintertale:frost_crystal"}, "S": {"item": "minecraft:stick"}},
         "wintertale:frost_pickaxe",
+        "wintertale:frost_crystal",
     )
     shaped(
         "frost_axe",
+        "equipment",
         ["CC", "CS", " S"],
         {"C": {"item": "wintertale:frost_crystal"}, "S": {"item": "minecraft:stick"}},
         "wintertale:frost_axe",
+        "wintertale:frost_crystal",
     )
     shaped(
         "frost_shovel",
+        "equipment",
         ["C", "S", "S"],
         {"C": {"item": "wintertale:frost_crystal"}, "S": {"item": "minecraft:stick"}},
         "wintertale:frost_shovel",
+        "wintertale:frost_crystal",
     )
     shaped(
         "frost_staff",
+        "equipment",
         [" CH", " SC", "S  "],
         {
             "C": {"item": "wintertale:frost_crystal"},
@@ -452,6 +542,7 @@ def generate_recipes() -> None:
             "S": {"item": "minecraft:stick"},
         },
         "wintertale:frost_staff",
+        "wintertale:winter_heart",
     )
 
 
@@ -532,7 +623,19 @@ def generate_loot_tables() -> None:
             },
         )
 
-    # Праздничная листва: саженец + шанс на мандарин!
+    # Праздничная листва: саженец + шанс на мандарин (ТОЛЬКО без ножниц и шёлкового касания — защита от дюпа!)
+    shears_or_silk = {
+        "condition": "minecraft:any_of",
+        "terms": [
+            {"condition": "minecraft:match_tool", "predicate": {"items": ["minecraft:shears"]}},
+            {
+                "condition": "minecraft:match_tool",
+                "predicate": {
+                    "enchantments": [{"enchantment": "minecraft:silk_touch", "levels": {"min": 1}}]
+                },
+            },
+        ],
+    }
     write_json(
         DATA / "loot_tables/blocks/festive_spruce_leaves.json",
         {
@@ -547,32 +650,18 @@ def generate_loot_tables() -> None:
                                 {
                                     "type": "minecraft:item",
                                     "name": "wintertale:festive_spruce_leaves",
-                                    "conditions": [
-                                        {
-                                            "condition": "minecraft:any_of",
-                                            "terms": [
-                                                {
-                                                    "condition": "minecraft:match_tool",
-                                                    "predicate": {"items": ["minecraft:shears"]},
-                                                },
-                                                {
-                                                    "condition": "minecraft:match_tool",
-                                                    "predicate": {
-                                                        "enchantments": [
-                                                            {"enchantment": "minecraft:silk_touch", "levels": {"min": 1}}
-                                                        ]
-                                                    },
-                                                },
-                                            ],
-                                        }
-                                    ],
+                                    "conditions": [shears_or_silk],
                                 },
                                 {
                                     "type": "minecraft:item",
                                     "name": "wintertale:festive_spruce_sapling",
                                     "conditions": [
                                         {"condition": "minecraft:survives_explosion"},
-                                        {"condition": "minecraft:random_chance", "chance": 0.12},
+                                        {
+                                            "condition": "minecraft:table_bonus",
+                                            "enchantment": "minecraft:fortune",
+                                            "chances": [0.10, 0.125, 0.15, 0.20],
+                                        },
                                     ],
                                 },
                             ],
@@ -581,11 +670,21 @@ def generate_loot_tables() -> None:
                 },
                 {
                     "rolls": 1.0,
+                    "conditions": [
+                        {"condition": "minecraft:survives_explosion"},
+                        {"condition": "minecraft:inverted", "term": shears_or_silk},
+                    ],
                     "entries": [
                         {
                             "type": "minecraft:item",
                             "name": "wintertale:tangerine",
-                            "conditions": [{"condition": "minecraft:random_chance", "chance": 0.18}],
+                            "conditions": [
+                                {
+                                    "condition": "minecraft:table_bonus",
+                                    "enchantment": "minecraft:fortune",
+                                    "chances": [0.16, 0.20, 0.25, 0.35],
+                                }
+                            ],
                         }
                     ],
                 },
@@ -736,6 +835,7 @@ def generate_loot_tables() -> None:
 
 
 def generate_tags() -> None:
+    # Биомы мода
     write_json(
         DATA / "tags/worldgen/biome/cold_biomes.json",
         {
@@ -751,6 +851,20 @@ def generate_tags() -> None:
             ],
         },
     )
+
+    # Ванильные и Forge-теги для кастомного биома (снежные лисы, белые кролики, категории биома)
+    for mc_biome_tag in ("is_overworld", "is_taiga", "spawns_snow_foxes", "spawns_white_rabbits"):
+        write_json(
+            MC_DATA / f"tags/worldgen/biome/{mc_biome_tag}.json",
+            {"replace": False, "values": [{"id": "wintertale:festive_winter_forest", "required": False}]},
+        )
+    for forge_biome_tag in ("is_snowy", "is_cold"):
+        write_json(
+            FORGE_DATA / f"tags/worldgen/biome/{forge_biome_tag}.json",
+            {"replace": False, "values": [{"id": "wintertale:festive_winter_forest", "required": False}]},
+        )
+
+    # Теги блоков
     write_json(
         MC_DATA / "tags/blocks/mineable/pickaxe.json",
         {
@@ -759,6 +873,7 @@ def generate_tags() -> None:
                 "wintertale:frost_crystal_ore",
                 "wintertale:deepslate_frost_crystal_ore",
                 "wintertale:frost_crystal_block",
+                "wintertale:festive_star",
             ],
         },
     )
@@ -774,6 +889,10 @@ def generate_tags() -> None:
         },
     )
     write_json(
+        MC_DATA / "tags/blocks/beacon_base_blocks.json",
+        {"replace": False, "values": ["wintertale:frost_crystal_block"]},
+    )
+    write_json(
         MC_DATA / "tags/blocks/leaves.json",
         {"replace": False, "values": ["wintertale:festive_spruce_leaves"]},
     )
@@ -784,6 +903,32 @@ def generate_tags() -> None:
     write_json(
         MC_DATA / "tags/blocks/saplings.json",
         {"replace": False, "values": ["wintertale:festive_spruce_sapling"]},
+    )
+
+    # Теги предметов (листва, саженцы, тёплая одежда, инструменты MC 1.20.1)
+    write_json(
+        MC_DATA / "tags/items/leaves.json",
+        {"replace": False, "values": ["wintertale:festive_spruce_leaves"]},
+    )
+    write_json(
+        MC_DATA / "tags/items/saplings.json",
+        {"replace": False, "values": ["wintertale:festive_spruce_sapling"]},
+    )
+    write_json(
+        MC_DATA / "tags/items/swords.json",
+        {"replace": False, "values": ["wintertale:frost_sword"]},
+    )
+    write_json(
+        MC_DATA / "tags/items/pickaxes.json",
+        {"replace": False, "values": ["wintertale:frost_pickaxe"]},
+    )
+    write_json(
+        MC_DATA / "tags/items/axes.json",
+        {"replace": False, "values": ["wintertale:frost_axe"]},
+    )
+    write_json(
+        MC_DATA / "tags/items/shovels.json",
+        {"replace": False, "values": ["wintertale:frost_shovel"]},
     )
     write_json(
         MC_DATA / "tags/items/freeze_immune_wearables.json",
@@ -797,8 +942,14 @@ def generate_tags() -> None:
             ],
         },
     )
+
+    # Теги сущностей (иммунитет к холоду + ходьба по рыхлому снегу)
     write_json(
         MC_DATA / "tags/entity_types/freeze_immune_entity_types.json",
+        {"replace": False, "values": ["wintertale:frost_spirit"]},
+    )
+    write_json(
+        MC_DATA / "tags/entity_types/powder_snow_walkable_mobs.json",
         {"replace": False, "values": ["wintertale:frost_spirit"]},
     )
 
@@ -915,7 +1066,7 @@ def generate_worldgen() -> None:
         },
     )
 
-    # Биом «Праздничный зимний лес» (доступен в датапаке / режиме «Один биом» / /fillbiome без внешних модов)
+    # Биом «Праздничный зимний лес» (фичи и спавн мода добавляются единожды через biome_modifier)
     write_json(
         DATA / "worldgen/biome/festive_winter_forest.json",
         {
@@ -950,13 +1101,17 @@ def generate_worldgen() -> None:
                     "minecraft:ore_dirt",
                     "minecraft:ore_gravel",
                     "minecraft:ore_coal_upper",
+                    "minecraft:ore_coal_lower",
                     "minecraft:ore_iron_upper",
                     "minecraft:ore_iron_middle",
+                    "minecraft:ore_copper",
                     "minecraft:ore_gold",
+                    "minecraft:ore_redstone",
                     "minecraft:ore_diamond",
+                    "minecraft:ore_lapis",
                 ],
                 [],
-                ["minecraft:spring_water"],
+                ["minecraft:spring_water", "minecraft:spring_lava"],
                 ["minecraft:trees_snowy", "minecraft:patch_berry_common"],
                 ["minecraft:freeze_top_layer"],
             ],
@@ -981,14 +1136,14 @@ def generate_worldgen() -> None:
         },
     )
 
-    # Структуры и наборы структур
+    # Структуры и наборы структур (terrain_adaptation=none — якорение выполняется по реальному рельефу)
     write_json(
         DATA / "worldgen/structure/santa_cabin.json",
         {
             "type": "wintertale:santa_cabin",
             "biomes": "#wintertale:cold_biomes",
             "step": "surface_structures",
-            "terrain_adaptation": "beard_thin",
+            "terrain_adaptation": "none",
             "spawn_overrides": {},
         },
     )
@@ -1011,7 +1166,7 @@ def generate_worldgen() -> None:
             "type": "wintertale:frost_shrine",
             "biomes": "#wintertale:cold_biomes",
             "step": "surface_structures",
-            "terrain_adaptation": "beard_thin",
+            "terrain_adaptation": "none",
             "spawn_overrides": {},
         },
     )
@@ -1175,13 +1330,12 @@ def generate_advancements() -> None:
                     "conditions": {"items": [{"items": ["wintertale:frost_staff"]}]},
                 }
             },
+            "rewards": {"experience": 50},
         },
     )
 
 
 def validate_all() -> None:
-    import struct
-
     errors: list[str] = []
 
     # 1. Проверяем синтаксис всех JSON
@@ -1221,6 +1375,7 @@ def validate_all() -> None:
         "entity.wintertale.frost_spirit",
         "entity.wintertale.frost_bolt",
         "biome.wintertale.festive_winter_forest",
+        "tooltip.wintertale.gift_box",
     ]
     for key in required_keys:
         if key not in lang:
@@ -1235,12 +1390,23 @@ def validate_all() -> None:
         if isinstance(feat, str) and feat in biome_features:
             errors.append(f"Дубликат фичи {feat} в festive_winter_forest.json и {mod_file.name}")
 
-    # 6. Проверяем размеры текстуры моба (64x64)
-    spirit_png = ASSETS / "textures/entity/frost_spirit.png"
-    header = spirit_png.read_bytes()[:24]
-    w, h = struct.unpack(">II", header[16:24])
-    if (w, h) != (64, 64):
-        errors.append(f"Неверный размер frost_spirit.png: {w}x{h}, ожидалось 64x64")
+    # 6. Проверяем наличие анлока Книги рецептов для каждого рецепта
+    for recipe_file in sorted((DATA / "recipes").glob("*.json")):
+        unlock = DATA / "advancements/recipes" / recipe_file.name
+        if not unlock.exists():
+            errors.append(f"Нет анлока Книги рецептов для {recipe_file.name}")
+
+    # 7. Проверяем размеры текстуры моба (64x64) и брони (64x32)
+    expected_dims = [
+        (ASSETS / "textures/entity/frost_spirit.png", (64, 64)),
+        (ASSETS / "textures/models/armor/warm_fur_layer_1.png", (64, 32)),
+        (ASSETS / "textures/models/armor/warm_fur_layer_2.png", (64, 32)),
+    ]
+    for png_path, (exp_w, exp_h) in expected_dims:
+        header = png_path.read_bytes()[:24]
+        w, h = struct.unpack(">II", header[16:24])
+        if (w, h) != (exp_w, exp_h):
+            errors.append(f"Неверный размер {png_path.name}: {w}x{h}, ожидалось {exp_w}x{exp_h}")
 
     if errors:
         raise SystemExit("Ошибки валидации ресурсов:\n- " + "\n- ".join(errors))

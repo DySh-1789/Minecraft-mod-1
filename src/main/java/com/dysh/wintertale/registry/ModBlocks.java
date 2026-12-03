@@ -2,6 +2,7 @@ package com.dysh.wintertale.registry;
 
 import com.dysh.wintertale.WinterTaleMod;
 import com.dysh.wintertale.block.FestiveGarlandBlock;
+import com.dysh.wintertale.block.FestiveSpruceLeavesBlock;
 import com.dysh.wintertale.block.FestiveStarBlock;
 import com.dysh.wintertale.block.GiftBoxBlock;
 import com.dysh.wintertale.worldgen.FestiveSpruceTreeGrower;
@@ -12,11 +13,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -63,7 +64,7 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> FESTIVE_SPRUCE_LEAVES = registerBlock(
             "festive_spruce_leaves",
-            () -> new LeavesBlock(
+            () -> new FestiveSpruceLeavesBlock(
                     BlockBehaviour.Properties.copy(Blocks.SPRUCE_LEAVES)
                             .lightLevel(state -> 8)
             )
@@ -84,7 +85,9 @@ public final class ModBlocks {
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.COLOR_YELLOW)
                             .noCollission()
+                            .noOcclusion()
                             .instabreak()
+                            .pushReaction(PushReaction.DESTROY)
                             .sound(SoundType.GLASS)
                             .lightLevel(state -> 12)
             )
@@ -98,6 +101,7 @@ public final class ModBlocks {
                             .strength(0.5F)
                             .sound(SoundType.AMETHYST)
                             .noOcclusion()
+                            .pushReaction(PushReaction.DESTROY)
                             .lightLevel(state -> 15)
             )
     );
@@ -109,7 +113,8 @@ public final class ModBlocks {
                             .mapColor(MapColor.COLOR_RED)
                             .strength(0.6F)
                             .sound(SoundType.WOOL)
-                            .noOcclusion(),
+                            .noOcclusion()
+                            .pushReaction(PushReaction.DESTROY),
                     new ResourceLocation(WinterTaleMod.MOD_ID, "gameplay/gift_loot")
             )
     );
@@ -121,7 +126,8 @@ public final class ModBlocks {
                             .mapColor(MapColor.COLOR_BLUE)
                             .strength(0.6F)
                             .sound(SoundType.WOOL)
-                            .noOcclusion(),
+                            .noOcclusion()
+                            .pushReaction(PushReaction.DESTROY),
                     new ResourceLocation(WinterTaleMod.MOD_ID, "gameplay/gift_loot")
             )
     );
@@ -134,6 +140,7 @@ public final class ModBlocks {
                             .strength(0.8F)
                             .sound(SoundType.WOOL)
                             .noOcclusion()
+                            .pushReaction(PushReaction.DESTROY)
                             .lightLevel(state -> 6),
                     new ResourceLocation(WinterTaleMod.MOD_ID, "gameplay/gold_gift_loot")
             )

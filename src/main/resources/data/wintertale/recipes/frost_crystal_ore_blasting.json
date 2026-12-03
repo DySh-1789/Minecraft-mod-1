@@ -1,5 +1,7 @@
 {
   "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "frost_crystal",
   "ingredient": {
     "item": "wintertale:frost_crystal_ore"
   },
