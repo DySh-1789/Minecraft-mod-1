@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Ледяная кирка: ускоренно добывает лёд и снежные блоки.
+ * Ледяная кирка: ускоренно добывает лёд и снежные блоки с корректным выпадением дропа.
  */
 public class FrostPickaxeItem extends PickaxeItem {
     public FrostPickaxeItem(Tier tier, int attackDamageModifier, float attackSpeedModifier, Properties properties) {
@@ -28,6 +28,14 @@ public class FrostPickaxeItem extends PickaxeItem {
             return Math.max(base, this.speed) * 2.5F;
         }
         return base;
+    }
+
+    @Override
+    public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+        if (state.is(BlockTags.SNOW) || state.is(BlockTags.ICE)) {
+            return true;
+        }
+        return super.isCorrectToolForDrops(stack, state);
     }
 
     @Override

@@ -951,7 +951,7 @@ def generate_armor_textures() -> None:
 
 
 def generate_entity_texture() -> None:
-    px = blank(64, 32)
+    px = blank(64, 64)
     ice_base = (158, 228, 252, 255)
     ice_mid = (106, 194, 240, 255)
     ice_deep = (58, 138, 204, 255)
@@ -968,23 +968,26 @@ def generate_entity_texture() -> None:
     px[10][10] = eye_glow
     px[10][14] = eye_glow
 
-    # Crown UV (32..64, 0..12)
-    fill_rect(px, 32, 0, 64, 12, ice_deep)
-    for x in range(32, 64, 2):
-        fill_rect(px, x, 0, x + 1, 6, snow_white)
-        fill_rect(px, x, 6, x + 1, 12, ice_base)
+    # Arms UV (36..48, 0..14)
+    fill_rect(px, 36, 0, 48, 14, ice_base)
+    fill_rect(px, 36, 10, 48, 14, snow_white)
 
-    # Torso & floating crystal tail (0..50, 16..32)
-    fill_rect(px, 0, 16, 30, 32, ice_mid)
-    fill_rect(px, 0, 16, 30, 19, snow_white)
-    fill_rect(px, 30, 16, 50, 32, ice_deep)
-    fill_rect(px, 30, 24, 50, 32, ice_base)
+    # Crown UV (0..36, 16..28)
+    fill_rect(px, 0, 16, 36, 28, ice_deep)
+    for x in range(0, 36, 2):
+        fill_rect(px, x, 16, x + 1, 22, snow_white)
+        fill_rect(px, x, 22, x + 1, 28, ice_base)
 
-    # Arms (50..64, 16..32)
-    fill_rect(px, 50, 16, 64, 32, ice_base)
-    fill_rect(px, 50, 26, 64, 32, snow_white)
+    # Torso UV (0..30, 28..47)
+    fill_rect(px, 0, 28, 30, 47, ice_mid)
+    fill_rect(px, 0, 28, 30, 32, snow_white)
+    fill_rect(px, 0, 43, 30, 47, ice_deep)
 
-    write_png(TEX_ROOT / "entity/frost_spirit.png", 64, 32, px)
+    # Floating crystal tail UV (32..52, 28..37)
+    fill_rect(px, 32, 28, 52, 37, ice_deep)
+    fill_rect(px, 32, 33, 52, 37, ice_base)
+
+    write_png(TEX_ROOT / "entity/frost_spirit.png", 64, 64, px)
 
 
 def main() -> None:

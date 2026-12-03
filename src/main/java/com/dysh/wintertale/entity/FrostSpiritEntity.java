@@ -97,8 +97,8 @@ public class FrostSpiritEntity extends Monster implements RangedAttackMob {
         double dx = target.getX() - this.getX();
         double dy = target.getEyeY() - 0.35D - bolt.getY();
         double dz = target.getZ() - this.getZ();
-        double horizDist = Math.sqrt(dx * dx + dz * dz) * 0.12D;
-        bolt.shoot(dx, dy + horizDist, dz, 1.35F, 5.0F);
+        double horizDist = Math.sqrt(dx * dx + dz * dz) * 0.05D;
+        bolt.shoot(dx, dy + horizDist, dz, 1.35F, 4.0F);
         this.playSound(SoundEvents.SNOW_GOLEM_SHOOT, 1.0F, 0.85F + this.random.nextFloat() * 0.3F);
         this.level().addFreshEntity(bolt);
     }

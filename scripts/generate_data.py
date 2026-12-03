@@ -299,7 +299,7 @@ def generate_recipes() -> None:
     )
     shaped(
         "festive_mug",
-        ["B B", "B R", "BBB"],
+        ["B B", "BRB", "BBB"],
         {"B": {"item": "minecraft:brick"}, "R": {"item": "minecraft:red_dye"}},
         "wintertale:festive_mug",
         2,
@@ -360,19 +360,29 @@ def generate_recipes() -> None:
     for color, wool in (
         ("red", "minecraft:red_wool"),
         ("blue", "minecraft:blue_wool"),
-        ("gold", "minecraft:yellow_wool"),
     ):
         shaped(
             f"gift_box_{color}",
-            ["PPP", "WMW", "WWW"],
+            ["PPP", "WCW", "WWW"],
             {
                 "P": {"item": "minecraft:paper"},
                 "W": {"item": wool},
-                "M": {"item": "wintertale:frost_crystal" if color == "gold" else "minecraft:sugar"},
+                "C": {"item": "minecraft:chest"},
             },
             f"wintertale:gift_box_{color}",
             1,
         )
+    shaped(
+        "gift_box_gold",
+        ["GPG", "PBP", "GPG"],
+        {
+            "G": {"item": "minecraft:gold_ingot"},
+            "P": {"item": "minecraft:paper"},
+            "B": {"item": "wintertale:frost_crystal_block"},
+        },
+        "wintertale:gift_box_gold",
+        1,
+    )
 
     # Тёплая зимняя одежда
     shaped(
@@ -583,7 +593,7 @@ def generate_loot_tables() -> None:
         },
     )
 
-    # Подарки (обычные и золотой)
+    # Подарки (обычные — праздничные угощения и декор; золотой — ценные награды без дюпа кристаллов)
     write_json(
         DATA / "loot_tables/gameplay/gift_loot.json",
         {
@@ -592,14 +602,13 @@ def generate_loot_tables() -> None:
                 {
                     "rolls": {"min": 2.0, "max": 3.0, "type": "minecraft:uniform"},
                     "entries": [
-                        {"type": "minecraft:item", "name": "wintertale:tangerine", "weight": 20, "functions": [{"function": "minecraft:set_count", "count": {"min": 2, "max": 5}}]},
-                        {"type": "minecraft:item", "name": "wintertale:gingerbread_cookie", "weight": 18, "functions": [{"function": "minecraft:set_count", "count": {"min": 2, "max": 4}}]},
+                        {"type": "minecraft:item", "name": "wintertale:tangerine", "weight": 24, "functions": [{"function": "minecraft:set_count", "count": {"min": 2, "max": 4}}]},
+                        {"type": "minecraft:item", "name": "wintertale:gingerbread_cookie", "weight": 22, "functions": [{"function": "minecraft:set_count", "count": {"min": 2, "max": 4}}]},
                         {"type": "minecraft:item", "name": "wintertale:hot_cocoa", "weight": 12},
-                        {"type": "minecraft:item", "name": "wintertale:olivier_salad", "weight": 10},
-                        {"type": "minecraft:item", "name": "wintertale:frost_crystal", "weight": 12, "functions": [{"function": "minecraft:set_count", "count": {"min": 1, "max": 3}}]},
-                        {"type": "minecraft:item", "name": "wintertale:festive_garland", "weight": 10, "functions": [{"function": "minecraft:set_count", "count": {"min": 2, "max": 4}}]},
-                        {"type": "minecraft:item", "name": "minecraft:firework_rocket", "weight": 10, "functions": [{"function": "minecraft:set_count", "count": {"min": 3, "max": 6}}]},
-                        {"type": "minecraft:item", "name": "wintertale:winter_hat", "weight": 4},
+                        {"type": "minecraft:item", "name": "wintertale:olivier_salad", "weight": 8},
+                        {"type": "minecraft:item", "name": "wintertale:festive_garland", "weight": 12, "functions": [{"function": "minecraft:set_count", "count": {"min": 2, "max": 4}}]},
+                        {"type": "minecraft:item", "name": "minecraft:firework_rocket", "weight": 14, "functions": [{"function": "minecraft:set_count", "count": {"min": 2, "max": 5}}]},
+                        {"type": "minecraft:item", "name": "minecraft:snowball", "weight": 10, "functions": [{"function": "minecraft:set_count", "count": {"min": 4, "max": 8}}]},
                     ],
                 }
             ],
@@ -611,16 +620,17 @@ def generate_loot_tables() -> None:
             "type": "minecraft:gift",
             "pools": [
                 {
-                    "rolls": {"min": 2.0, "max": 4.0, "type": "minecraft:uniform"},
+                    "rolls": {"min": 2.0, "max": 3.0, "type": "minecraft:uniform"},
                     "entries": [
-                        {"type": "minecraft:item", "name": "wintertale:frost_crystal", "weight": 20, "functions": [{"function": "minecraft:set_count", "count": {"min": 3, "max": 6}}]},
-                        {"type": "minecraft:item", "name": "wintertale:spiced_berry_punch", "weight": 14},
-                        {"type": "minecraft:item", "name": "wintertale:olivier_salad", "weight": 12},
+                        {"type": "minecraft:item", "name": "wintertale:frost_crystal", "weight": 18, "functions": [{"function": "minecraft:set_count", "count": {"min": 2, "max": 3}}]},
+                        {"type": "minecraft:item", "name": "wintertale:spiced_berry_punch", "weight": 16},
+                        {"type": "minecraft:item", "name": "wintertale:olivier_salad", "weight": 14},
                         {"type": "minecraft:item", "name": "wintertale:frost_sword", "weight": 6},
                         {"type": "minecraft:item", "name": "wintertale:frost_pickaxe", "weight": 6},
                         {"type": "minecraft:item", "name": "wintertale:winter_coat", "weight": 6},
-                        {"type": "minecraft:item", "name": "wintertale:winter_heart", "weight": 5},
-                        {"type": "minecraft:item", "name": "minecraft:emerald", "weight": 12, "functions": [{"function": "minecraft:set_count", "count": {"min": 2, "max": 5}}]},
+                        {"type": "minecraft:item", "name": "wintertale:winter_hat", "weight": 6},
+                        {"type": "minecraft:item", "name": "wintertale:winter_heart", "weight": 4},
+                        {"type": "minecraft:item", "name": "minecraft:emerald", "weight": 12, "functions": [{"function": "minecraft:set_count", "count": {"min": 1, "max": 3}}]},
                     ],
                 }
             ],
@@ -768,8 +778,28 @@ def generate_tags() -> None:
         {"replace": False, "values": ["wintertale:festive_spruce_leaves"]},
     )
     write_json(
+        MC_DATA / "tags/blocks/mineable/hoe.json",
+        {"replace": False, "values": ["wintertale:festive_spruce_leaves"]},
+    )
+    write_json(
         MC_DATA / "tags/blocks/saplings.json",
         {"replace": False, "values": ["wintertale:festive_spruce_sapling"]},
+    )
+    write_json(
+        MC_DATA / "tags/items/freeze_immune_wearables.json",
+        {
+            "replace": False,
+            "values": [
+                "wintertale:winter_hat",
+                "wintertale:winter_coat",
+                "wintertale:winter_leggings",
+                "wintertale:winter_boots",
+            ],
+        },
+    )
+    write_json(
+        MC_DATA / "tags/entity_types/freeze_immune_entity_types.json",
+        {"replace": False, "values": ["wintertale:frost_spirit"]},
     )
 
 
@@ -924,16 +954,14 @@ def generate_worldgen() -> None:
                     "minecraft:ore_iron_middle",
                     "minecraft:ore_gold",
                     "minecraft:ore_diamond",
-                    "wintertale:frost_crystal_ore",
                 ],
                 [],
                 ["minecraft:spring_water"],
-                ["minecraft:trees_snowy", "wintertale:festive_spruce_tree", "minecraft:patch_berry_common"],
+                ["minecraft:trees_snowy", "minecraft:patch_berry_common"],
                 ["minecraft:freeze_top_layer"],
             ],
             "spawners": {
                 "monster": [
-                    {"type": "wintertale:frost_spirit", "weight": 35, "minCount": 1, "maxCount": 2},
                     {"type": "minecraft:stray", "weight": 60, "minCount": 2, "maxCount": 4},
                     {"type": "minecraft:zombie", "weight": 50, "minCount": 2, "maxCount": 4},
                 ],
@@ -1091,9 +1119,11 @@ def generate_advancements() -> None:
                 "hidden": False,
             },
             "criteria": {
-                "drink_cocoa": {
+                "drink_warm_drink": {
                     "trigger": "minecraft:consume_item",
-                    "conditions": {"item": {"items": ["wintertale:hot_cocoa"]}},
+                    "conditions": {
+                        "item": {"items": ["wintertale:hot_cocoa", "wintertale:spiced_berry_punch"]}
+                    },
                 }
             },
         },
@@ -1150,6 +1180,8 @@ def generate_advancements() -> None:
 
 
 def validate_all() -> None:
+    import struct
+
     errors: list[str] = []
 
     # 1. Проверяем синтаксис всех JSON
@@ -1193,6 +1225,22 @@ def validate_all() -> None:
     for key in required_keys:
         if key not in lang:
             errors.append(f"Отсутствует перевод ключа {key} в ru_ru.json")
+
+    # 5. Проверяем отсутствие дубликатов фич между биомом и biome_modifier
+    biome_data = json.loads((DATA / "worldgen/biome/festive_winter_forest.json").read_text(encoding="utf-8"))
+    biome_features = {f for step in biome_data.get("features", []) for f in step}
+    for mod_file in sorted((DATA / "forge/biome_modifier").glob("*.json")):
+        mod_data = json.loads(mod_file.read_text(encoding="utf-8"))
+        feat = mod_data.get("features")
+        if isinstance(feat, str) and feat in biome_features:
+            errors.append(f"Дубликат фичи {feat} в festive_winter_forest.json и {mod_file.name}")
+
+    # 6. Проверяем размеры текстуры моба (64x64)
+    spirit_png = ASSETS / "textures/entity/frost_spirit.png"
+    header = spirit_png.read_bytes()[:24]
+    w, h = struct.unpack(">II", header[16:24])
+    if (w, h) != (64, 64):
+        errors.append(f"Неверный размер frost_spirit.png: {w}x{h}, ожидалось 64x64")
 
     if errors:
         raise SystemExit("Ошибки валидации ресурсов:\n- " + "\n- ".join(errors))

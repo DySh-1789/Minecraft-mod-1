@@ -100,7 +100,7 @@ public class FrostStaffItem extends Item {
             );
 
             for (LivingEntity target : targets) {
-                target.hurt(level.damageSources().freeze(), 4.0F);
+                target.hurt(level.damageSources().indirectMagic(player, player), 4.0F);
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
                 if (target.canFreeze()) {
                     target.setTicksFrozen(target.getTicksRequiredToFreeze() + 120);

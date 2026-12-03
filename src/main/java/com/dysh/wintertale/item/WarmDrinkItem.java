@@ -1,11 +1,8 @@
 package com.dysh.wintertale.item;
 
 import com.dysh.wintertale.registry.ModItems;
-import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffects;
@@ -27,15 +24,12 @@ public class WarmDrinkItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+        // super.finishUsingItem вызывает entity.eat(...), который уже начисляет статистику
+        // и срабатывает CriteriaTriggers.CONSUME_ITEM до уменьшения стека.
         ItemStack result = super.finishUsingItem(stack, level, entity);
         if (!level.isClientSide()) {
             entity.setTicksFrozen(0);
             entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-        }
-
-        if (entity instanceof ServerPlayer serverPlayer) {
-            CriteriaTriggers.CONSUME_ITEM.trigger(serverPlayer, stack);
-            serverPlayer.awardStat(Stats.ITEM_USED.get(this));
         }
 
         if (entity instanceof Player player && !player.getAbilities().instabuild) {

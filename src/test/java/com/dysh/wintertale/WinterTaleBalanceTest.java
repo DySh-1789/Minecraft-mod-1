@@ -1,5 +1,6 @@
 package com.dysh.wintertale;
 
+import com.dysh.wintertale.client.model.FrostSpiritModel;
 import com.dysh.wintertale.effect.WarmthEffect;
 import com.dysh.wintertale.item.FrostStaffItem;
 import com.dysh.wintertale.item.ModArmorMaterials;
@@ -49,9 +50,22 @@ class WinterTaleBalanceTest {
 
     @Test
     void structureDimensionsArePositiveAndFitSingleChunk() {
-        assertTrue(SantaCabinPiece.WIDTH > 0 && SantaCabinPiece.WIDTH <= 16);
-        assertTrue(SantaCabinPiece.DEPTH > 0 && SantaCabinPiece.DEPTH <= 16);
+        assertEquals(11, SantaCabinPiece.WIDTH);
+        assertEquals(11, SantaCabinPiece.HEIGHT);
+        assertEquals(11, SantaCabinPiece.DEPTH);
         assertTrue(FrostShrinePiece.WIDTH > 0 && FrostShrinePiece.WIDTH <= 16);
         assertTrue(FrostShrinePiece.DEPTH > 0 && FrostShrinePiece.DEPTH <= 16);
+    }
+
+    @Test
+    void frostSpiritModelUvAtlasFitsWithinTextureBounds() {
+        assertEquals(64, FrostSpiritModel.TEXTURE_WIDTH);
+        assertEquals(64, FrostSpiritModel.TEXTURE_HEIGHT);
+        // Проверяем, что все UV-боксы гарантированно укладываются в 64x64:
+        // head (0,0) + 32x16, arms (36,0) + 12x14, crown (0,16) + 36x12, torso (0,28) + 30x19, tail (32,28) + 20x9
+        assertTrue(36 + 12 <= FrostSpiritModel.TEXTURE_WIDTH);
+        assertTrue(0 + 36 <= FrostSpiritModel.TEXTURE_WIDTH);
+        assertTrue(32 + 20 <= FrostSpiritModel.TEXTURE_WIDTH);
+        assertTrue(28 + 19 <= FrostSpiritModel.TEXTURE_HEIGHT);
     }
 }

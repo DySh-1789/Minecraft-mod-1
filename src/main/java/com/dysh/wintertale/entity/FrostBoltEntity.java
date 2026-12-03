@@ -44,6 +44,18 @@ public class FrostBoltEntity extends ThrowableItemProjectile {
     }
 
     @Override
+    protected boolean canHitEntity(Entity target) {
+        if (!super.canHitEntity(target)) {
+            return false;
+        }
+        Entity owner = this.getOwner();
+        if (owner instanceof FrostSpiritEntity && target instanceof FrostSpiritEntity) {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
@@ -54,7 +66,22 @@ public class FrostBoltEntity extends ThrowableItemProjectile {
                     this.getZ(),
                     0.0D, 0.0D, 0.0D
             );
-        } else if (this.tickCount > 100) {
+            return;
+        }
+
+        // ThrowableItemProjectile проходит сквозь жидкости при raycast — замораживаем поверхность воды при контакте
+        if (this.isInWater()) {
+            BlockPos center = this.blockPosition();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    freezeWaterAt(center.offset(dx, 0, dz));
+                }
+            }
+            spawnBurstAndDiscard();
+            return;
+        }
+
+        if (this.tickCount > 100) {
             this.discard();
         }
     }
@@ -69,7 +96,7 @@ public class FrostBoltEntity extends ThrowableItemProjectile {
         }
 
         float damage = owner instanceof FrostSpiritEntity ? 5.0F : 6.0F;
-        target.hurt(this.damageSources().freeze(), damage);
+        target.hurt(this.damageSources().thrown(this, owner), damage);
         if (target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
             if (living.canFreeze()) {
@@ -106,28 +133,32 @@ public class FrostBoltEntity extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!this.level().isClientSide()) {
-            if (this.level() instanceof ServerLevel serverLevel) {
-                serverLevel.sendParticles(
-                        ParticleTypes.SNOWFLAKE,
-                        this.getX(),
-                        this.getY(),
-                        this.getZ(),
-                        16,
-                        0.3D, 0.3D, 0.3D,
-                        0.08D
-                );
-            }
-            this.level().playSound(
-                    null,
+            spawnBurstAndDiscard();
+        }
+    }
+
+    private void spawnBurstAndDiscard() {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(
+                    ParticleTypes.SNOWFLAKE,
                     this.getX(),
                     this.getY(),
                     this.getZ(),
-                    SoundEvents.GLASS_BREAK,
-                    SoundSource.NEUTRAL,
-                    0.5F,
-                    1.6F
+                    16,
+                    0.3D, 0.3D, 0.3D,
+                    0.08D
             );
-            this.discard();
         }
+        this.level().playSound(
+                null,
+                this.getX(),
+                this.getY(),
+                this.getZ(),
+                SoundEvents.GLASS_BREAK,
+                SoundSource.NEUTRAL,
+                0.5F,
+                1.6F
+        );
+        this.discard();
     }
 }

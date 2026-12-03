@@ -17,6 +17,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
+    public static final int TEXTURE_WIDTH = 64;
+    public static final int TEXTURE_HEIGHT = 64;
+
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
             new ResourceLocation(WinterTaleMod.MOD_ID, "frost_spirit"),
             "main"
@@ -38,6 +41,14 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
         this.rightArm = root.getChild("right_arm");
     }
 
+    /**
+     * UV-развёртка 64x64 без пересечений и выхода за границы:
+     * - head  (8x8x8)   @ (0, 0)   -> 32x16 (u: 0..32,  v: 0..16)
+     * - arms  (3x11x3)  @ (36, 0)  -> 12x14 (u: 36..48, v: 0..14)
+     * - crown (9x3x9)   @ (0, 16)  -> 36x12 (u: 0..36,  v: 16..28)
+     * - torso (9x13x6)  @ (0, 28)  -> 30x19 (u: 0..30,  v: 28..47)
+     * - tail  (6x5x4)   @ (32, 28) -> 20x9  (u: 32..52, v: 28..37)
+     */
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition partDef = mesh.getRoot();
@@ -53,7 +64,7 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
         head.addOrReplaceChild(
                 "crown",
                 CubeListBuilder.create()
-                        .texOffs(32, 0)
+                        .texOffs(0, 16)
                         .addBox(-4.5F, -10.5F, -4.5F, 9.0F, 3.0F, 9.0F, new CubeDeformation(0.0F)),
                 PartPose.ZERO
         );
@@ -61,9 +72,9 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
         partDef.addOrReplaceChild(
                 "torso",
                 CubeListBuilder.create()
-                        .texOffs(0, 16)
+                        .texOffs(0, 28)
                         .addBox(-4.5F, 0.0F, -3.0F, 9.0F, 13.0F, 6.0F, new CubeDeformation(0.0F))
-                        .texOffs(30, 16)
+                        .texOffs(32, 28)
                         .addBox(-3.0F, 13.0F, -2.0F, 6.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)),
                 PartPose.offset(0.0F, 2.0F, 0.0F)
         );
@@ -71,7 +82,7 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
         partDef.addOrReplaceChild(
                 "left_arm",
                 CubeListBuilder.create()
-                        .texOffs(50, 16)
+                        .texOffs(36, 0)
                         .addBox(0.0F, -1.0F, -1.5F, 3.0F, 11.0F, 3.0F, new CubeDeformation(0.0F)),
                 PartPose.offset(4.5F, 3.5F, 0.0F)
         );
@@ -79,13 +90,13 @@ public class FrostSpiritModel extends EntityModel<FrostSpiritEntity> {
         partDef.addOrReplaceChild(
                 "right_arm",
                 CubeListBuilder.create()
-                        .texOffs(50, 16)
+                        .texOffs(36, 0)
                         .mirror()
                         .addBox(-3.0F, -1.0F, -1.5F, 3.0F, 11.0F, 3.0F, new CubeDeformation(0.0F)),
                 PartPose.offset(-4.5F, 3.5F, 0.0F)
         );
 
-        return LayerDefinition.create(mesh, 64, 32);
+        return LayerDefinition.create(mesh, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     }
 
     @Override

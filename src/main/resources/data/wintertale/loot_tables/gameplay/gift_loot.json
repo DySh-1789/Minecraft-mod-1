@@ -11,13 +11,13 @@
         {
           "type": "minecraft:item",
           "name": "wintertale:tangerine",
-          "weight": 20,
+          "weight": 24,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "min": 2,
-                "max": 5
+                "max": 4
               }
             }
           ]
@@ -25,7 +25,7 @@
         {
           "type": "minecraft:item",
           "name": "wintertale:gingerbread_cookie",
-          "weight": 18,
+          "weight": 22,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -44,26 +44,12 @@
         {
           "type": "minecraft:item",
           "name": "wintertale:olivier_salad",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "wintertale:frost_crystal",
-          "weight": 12,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
+          "weight": 8
         },
         {
           "type": "minecraft:item",
           "name": "wintertale:festive_garland",
-          "weight": 10,
+          "weight": 12,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -77,21 +63,30 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:firework_rocket",
-          "weight": 10,
+          "weight": 14,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
-                "min": 3,
-                "max": 6
+                "min": 2,
+                "max": 5
               }
             }
           ]
         },
         {
           "type": "minecraft:item",
-          "name": "wintertale:winter_hat",
-          "weight": 4
+          "name": "minecraft:snowball",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 4,
+                "max": 8
+              }
+            }
+          ]
         }
       ]
     }

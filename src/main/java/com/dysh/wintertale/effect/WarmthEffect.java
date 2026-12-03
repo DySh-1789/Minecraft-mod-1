@@ -2,8 +2,10 @@ package com.dysh.wintertale.effect;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -25,17 +27,25 @@ public class WarmthEffect extends MobEffect {
         }
 
         Level level = entity.level();
-        if (level.isClientSide()) {
-            if (entity.getRandom().nextInt(14) == 0) {
-                level.addParticle(
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        // Частицы отправляются с сервера (т.к. applyEffectTick вызывается только на сервере)
+        // и только для видимого эффекта (напитки), не спамя при пассивном эффекте брони.
+        if (entity.tickCount % 16 == 0) {
+            MobEffectInstance instance = entity.getEffect(this);
+            if (instance != null && instance.isVisible()) {
+                serverLevel.sendParticles(
                         ParticleTypes.SMALL_FLAME,
-                        entity.getRandomX(0.6D),
-                        entity.getY() + 0.6D + entity.getRandom().nextDouble() * 0.8D,
-                        entity.getRandomZ(0.6D),
-                        0.0D, 0.02D, 0.0D
+                        entity.getX(),
+                        entity.getY() + 0.9D,
+                        entity.getZ(),
+                        1,
+                        0.3D, 0.35D, 0.3D,
+                        0.01D
                 );
             }
-            return;
         }
 
         int healInterval = amplifier >= 1 ? 60 : 100;

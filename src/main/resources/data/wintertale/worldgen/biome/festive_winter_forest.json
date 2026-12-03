@@ -43,8 +43,7 @@
       "minecraft:ore_iron_upper",
       "minecraft:ore_iron_middle",
       "minecraft:ore_gold",
-      "minecraft:ore_diamond",
-      "wintertale:frost_crystal_ore"
+      "minecraft:ore_diamond"
     ],
     [],
     [
@@ -52,7 +51,6 @@
     ],
     [
       "minecraft:trees_snowy",
-      "wintertale:festive_spruce_tree",
       "minecraft:patch_berry_common"
     ],
     [
@@ -61,12 +59,6 @@
   ],
   "spawners": {
     "monster": [
-      {
-        "type": "wintertale:frost_spirit",
-        "weight": 35,
-        "minCount": 1,
-        "maxCount": 2
-      },
       {
         "type": "minecraft:stray",
         "weight": 60,

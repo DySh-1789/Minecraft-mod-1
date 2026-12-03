@@ -16,12 +16,13 @@
     "hidden": false
   },
   "criteria": {
-    "drink_cocoa": {
+    "drink_warm_drink": {
       "trigger": "minecraft:consume_item",
       "conditions": {
         "item": {
           "items": [
-            "wintertale:hot_cocoa"
+            "wintertale:hot_cocoa",
+            "wintertale:spiced_berry_punch"
           ]
         }
       }
