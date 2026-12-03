@@ -35,6 +35,12 @@
 - **Биом «Праздничный зимний лес» (`wintertale:festive_winter_forest`)** — доступен в датапаке (для миров типа «Один биом» и `/fillbiome`).
 - **5 новогодних достижений** на русском языке.
 
+## Скачать готовый `.jar`
+
+Готовые скомпилированные файлы мода хранятся в отдельной ветке **`builds`** (отдельно от исходного кода в `main`):
+- Ветка со сборками: https://github.com/DySh-1789/Minecraft-mod-1/tree/builds
+- Прямая ссылка на актуальный файл (**v1.0.2**): https://github.com/DySh-1789/Minecraft-mod-1/raw/builds/wintertale-1.0.2.jar
+
 ## Сборка из исходников
 
 Требуется **Java 17 (JDK 17)**:
@@ -53,7 +59,7 @@ python3 scripts/generate_data.py
 
 ## Установка в игру
 1. Установите **Minecraft 1.20.1** и **Forge 47.2.0+** (рекомендуется `47.3.0`).
-2. Скопируйте `wintertale-<версия>.jar` в папку `.minecraft/mods/`.
+2. Скачайте `wintertale-1.0.2.jar` из ветки [`builds`](https://github.com/DySh-1789/Minecraft-mod-1/tree/builds) (или соберите из исходников) и скопируйте в папку `.minecraft/mods/`.
 3. Для быстрого осмотра структур используйте в игре:
    - `/locate structure wintertale:santa_cabin`
    - `/locate structure wintertale:frost_shrine`
